@@ -5,7 +5,7 @@
 # alpine gets `apk upgrade` at build time, so security fixes of the packages still arrive.
 # The jlink and runtime stages are the same in the four Java services (service-idp, -rwx, -skills, -pinmap): change one, change all.
 
-FROM node:24-alpine@sha256:da569d43a16b0fb87cfd57abdbf55e8bf7175a19683ebca4328bbddb68061a4c AS frontend-build
+FROM node:26-alpine@sha256:454d0b047f8c94058fee4e5c4c05c6ff84eb61989321c334cbb6f343f295a9eb AS frontend-build
 WORKDIR /app
 COPY api/ api/
 COPY frontend/ frontend/
@@ -19,7 +19,7 @@ RUN --mount=type=cache,target=/root/.npm \
 ARG APP_VERSION=dev
 RUN VITE_APP_VERSION=$APP_VERSION npm run build
 
-FROM gradle:9.9.1-jdk25@sha256:9d2e0d1719260ba3d5b15c8d5071b7bc30dbfba6162c18acf620dd48a6c7531a AS backend-build
+FROM gradle:9.9.3-jdk25@sha256:eac075c62b05b8129307dace8bdfd5da4e7c9c87ef0fc896324ef1608bab8742 AS backend-build
 WORKDIR /src
 COPY backend/ backend/
 COPY api/ api/
