@@ -1,0 +1,33 @@
+# Weekly dependency updates, one grouped pull request per ecosystem so that a single maintainer reviews few of them.
+# Spring Boot and Spring Modulith move together: review them as one change.
+version: 2
+updates:
+  - package-ecosystem: github-actions
+    directory: /
+    schedule: {interval: weekly}
+    groups:
+      actions: {patterns: ['*']}
+
+  - package-ecosystem: gradle
+    directory: /backend
+    schedule: {interval: weekly}
+    groups:
+      spring: {patterns: ['org.springframework*', 'io.spring*']}
+      backend-minor-and-patch:
+        update-types: [minor, patch]
+        exclude-patterns: ['org.springframework*', 'io.spring*']
+
+  - package-ecosystem: npm
+    directory: /frontend
+    schedule: {interval: weekly}
+    groups:
+      frontend-minor-and-patch: {update-types: [minor, patch]}
+    # the widgets package is on GitHub Packages and needs a token the Dependabot job does not have
+    ignore:
+      - dependency-name: '@javanix-portal/widgets'
+
+  - package-ecosystem: docker
+    directory: /deploy
+    schedule: {interval: weekly}
+    groups:
+      app-image: {patterns: ['*']}
