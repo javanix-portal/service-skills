@@ -23,7 +23,7 @@ jobs:
       packages: write
       pull-requests: read
     # the owner's own repository: deliberately left on @main (not pinned to a SHA); portal-ref must name the same ref
-    uses: davydov-vyacheslav/javanix-infrastructure/.github/workflows/app-ci.yml@main
+    uses: javanix-portal/infrastructure/.github/workflows/app-ci.yml@main
     with:
       app: skills
       title: Skill Tree
