@@ -1,3 +1,4 @@
+import { SessionEndedNotice, SignInLink } from '@javanix-portal/widgets'
 import { lazy, Suspense } from 'react'
 import { useT } from '../../i18n'
 import { primaryClass } from '../../components/Section'
@@ -18,14 +19,16 @@ export function LoginPage({ failed }: { failed: boolean }) {
             <h1 className="text-2xl font-semibold">{t('login.title')}</h1>
             <p className="text-muted mt-2">{t('login.subtitle')}</p>
           </div>
+          <SessionEndedNotice
+            labels={{ sessionEnded: t('errors.unauthorized') }}
+            className="border-line bg-bg rounded-xl border p-3"
+          />
           {failed && (
             <p role="alert" className="text-danger">
               {t('login.error')}
             </p>
           )}
-          <a href="/oauth2/authorization/idp" className={`${primaryClass} flex items-center justify-center`}>
-            {t('login.button')}
-          </a>
+          <SignInLink className={`${primaryClass} flex items-center justify-center`}>{t('login.button')}</SignInLink>
         </div>
       </main>
     </>

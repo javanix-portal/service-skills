@@ -48,7 +48,9 @@ describe('create a successor', () => {
 
     add(next, '3 dan', 'Create and add next')
     const last = await dialog('New task after 3 dan')
-    const [first, second] = nodePosts(api).map((c) => c.body as { id: string; parentId: string; predecessorIds: string[] })
+    const [first, second] = nodePosts(api).map(
+      (c) => c.body as { id: string; parentId: string; predecessorIds: string[] },
+    )
     expect(second!.predecessorIds).toEqual([first!.id])
     expect(second!.id).not.toBe(first!.id)
     expect(second!.parentId).toBe(first!.parentId)

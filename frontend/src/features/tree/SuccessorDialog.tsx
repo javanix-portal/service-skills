@@ -48,7 +48,9 @@ export function SuccessorDialog({ item, announce, onClose }: Props) {
   return (
     <Dialog title={t('tree.successor.title', { title: source.title })} onClose={onClose}>
       {/* a new key per task: the name field is empty and focused again for the next one */}
-      <form key={id} onSubmit={(e) => {
+      <form
+        key={id}
+        onSubmit={(e) => {
           keepOpen.current = false
           void submit(e)
         }}

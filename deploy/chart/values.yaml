@@ -87,7 +87,9 @@ networkPolicy:
   # namespace of the ingress controller allowed to reach the app
   ingressControllerNamespaceLabels:
     kubernetes.io/metadata.name: kube-system
+  # the IdP's namespace: its server posts the back-channel logout token to the app (OIDC Back-Channel Logout)
+  appClientsNamespaceLabels:
+    kubernetes.io/metadata.name: idp
   # namespace of the monitoring stack allowed to reach the management port; empty = nobody (the environment sets it
-  # when the stack exists, e.g. kubernetes.io/metadata.name: monitoring). No appClientsNamespaceLabels: nothing
-  # calls skills in-cluster.
+  # when the stack exists, e.g. kubernetes.io/metadata.name: monitoring).
   monitoringNamespaceLabels: {}

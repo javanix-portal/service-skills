@@ -336,7 +336,11 @@ describe('dependencies', () => {
 
   it('removes an edge between two finished tasks: the server answer decides', async () => {
     const tree = sampleTree()
-    for (const title of ['5 km', '10 km']) Object.assign(tree.items.find((i) => i.title === title)!, { status: 'done' })
+    for (const title of ['5 km', '10 km'])
+      Object.assign(
+        tree.items.find((i) => i.title === title)!,
+        { status: 'done' },
+      )
     const { api, panel } = await openNode('5 km', { tree })
     const remove = within(panel).getByRole('button', { name: 'Remove 10 km from dependents' }) as HTMLButtonElement
     expect(remove.disabled).toBe(false)
