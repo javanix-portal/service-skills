@@ -179,10 +179,21 @@ describe('the phone layout', () => {
   })
 })
 
+describe('Settings page chrome', () => {
+  it('has neither a Back link, an account block nor a Sign out row where the header and the sidebar exist', async () => {
+    await open('/settings', 1024)
+    await screen.findByRole('heading', { level: 1, name: 'Settings' })
+    expect(screen.queryByRole('link', { name: 'Back to the tree' })).toBeNull()
+    expect(screen.queryByRole('heading', { name: 'Account' })).toBeNull()
+    const main = within(screen.getByRole('main'))
+    expect(main.queryByRole('button', { name: 'Sign out' })).toBeNull()
+  })
+})
+
 describe('About', () => {
   it('shows the source link and the licence', async () => {
     await open('/settings', 390)
-    const link = await screen.findByRole('link', { name: 'Source code, opens in a new tab' })
+    const link = await screen.findByRole('link', { name: /^Source code/ })
     expect(link.getAttribute('href')).toBe('https://github.com/davydov-vyacheslav/javanix-skills')
     expect(link.getAttribute('target')).toBe('_blank')
     expect(link.getAttribute('rel')).toBe('noopener noreferrer')

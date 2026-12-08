@@ -2,6 +2,12 @@
 
 The version of a release is its git tag (`vX.Y.Z`); the history before `v0.1.0` is in git.
 
+## [0.2.2]
+
+### Changed
+- **Settings page unified with the other portal apps** (shared grouped components of `@javanix-portal/widgets`, needs the release after 0.3.4, 0.4.0): the Account block is gone (the header profile menu has who is signed in and Sign out from 768 by 480; phones get a Sign out row at the end), the Back link shows only on phones, and the groups use the grouped list style.
+- The app icon is `frontend/public/icon.svg` (a tile, also the browser tab icon) and the portal's `apps.json` points at it on this app's origin; `favicon.svg` is gone. Skill Tree keeps the blue accent.
+
 ## [0.2.1]
 
 ### Added

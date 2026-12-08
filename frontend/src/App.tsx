@@ -45,7 +45,7 @@ function SignedIn({
   return (
     <Shell name={name} avatarUrl={avatarUrl} timeZone={settings?.timezone}>
       {path === '/settings' ? (
-        <SettingsPage name={name} avatarUrl={avatarUrl} settings={settings} settingsError={settingsError} />
+        <SettingsPage settings={settings} settingsError={settingsError} />
       ) : (
         <Suspense fallback={<Loading />}>
           <TreePage timeZone={settings?.timezone} />

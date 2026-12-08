@@ -35,7 +35,6 @@ export const en = {
 
   'settings.title': 'Settings',
 
-  'account.title': 'Account',
   'account.signOut': 'Sign out',
   'account.signOutFailed': 'Could not sign out. Please try again.',
 
@@ -45,13 +44,7 @@ export const en = {
   'prefs.useDevice': "Use this device's timezone ({zone})",
 
   'about.title': 'About',
-  'about.app': 'App',
-  'about.server': 'Server',
   'about.mismatch': 'The app and the server have different versions. Reload the page.',
-  'about.unavailable': 'Unavailable',
-  'about.source': 'Source code',
-  'about.sourceLabel': 'Source code, opens in a new tab',
-  'about.licence': 'Licence',
 
   'data.title': 'Account data',
   'data.export': 'Export my data',

@@ -37,7 +37,6 @@ export const ru: Dict = {
 
   'settings.title': 'Настройки',
 
-  'account.title': 'Аккаунт',
   'account.signOut': 'Выйти',
   'account.signOutFailed': 'Не удалось выйти. Попробуйте ещё раз.',
 
@@ -47,13 +46,7 @@ export const ru: Dict = {
   'prefs.useDevice': 'Использовать пояс этого устройства ({zone})',
 
   'about.title': 'О приложении',
-  'about.app': 'Приложение',
-  'about.server': 'Сервер',
   'about.mismatch': 'Версии приложения и сервера различаются. Перезагрузите страницу.',
-  'about.unavailable': 'Недоступно',
-  'about.source': 'Исходный код',
-  'about.sourceLabel': 'Исходный код, откроется в новой вкладке',
-  'about.licence': 'Лицензия',
 
   'data.title': 'Данные аккаунта',
   'data.export': 'Экспортировать мои данные',
