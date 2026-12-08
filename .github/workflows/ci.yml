@@ -19,7 +19,7 @@ jobs:
   ci:
     # the cap of the called jobs: packages: write only for the push of the image and the chart, pull-requests: read for the path filter
     permissions:
-      contents: read
+      contents: write   # github-release creates the GitHub Release of a tag
       packages: write
       pull-requests: read
     # the owner's own repository: deliberately left on @main (not pinned to a SHA); portal-ref must name the same ref
