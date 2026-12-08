@@ -1,6 +1,5 @@
+import { SelectRow, SettingsAction, SettingsGroup, SettingsMessage } from '@javanix-portal/widgets'
 import { errorKey } from '../../api/problems'
-import { SelectRow } from '@javanix-portal/widgets'
-import { Row, Section, buttonClass } from '../../components/Section'
 import { LANGUAGE_NAMES, LOCALES, useT, type Locale } from '../../i18n'
 import { useUpdateSettings, type UserSettings } from './queries'
 import { deviceTimeZone, setExplicitUtc, timeZoneOptions } from './timezone'
@@ -22,7 +21,7 @@ export function PrefsSection({ settings }: { settings: UserSettings }) {
   }
 
   return (
-    <Section title={t('prefs.title')}>
+    <SettingsGroup title={t('prefs.title')}>
       <SelectRow
         label={t('prefs.language')}
         value={settings.locale}
@@ -42,17 +41,9 @@ export function PrefsSection({ settings }: { settings: UserSettings }) {
         ))}
       </SelectRow>
       {device !== settings.timezone && (
-        <Row>
-          <button type="button" className={`${buttonClass} w-full`} onClick={useDevice}>
-            {t('prefs.useDevice', { zone: device })}
-          </button>
-        </Row>
+        <SettingsAction onClick={useDevice}>{t('prefs.useDevice', { zone: device })}</SettingsAction>
       )}
-      {update.isError && (
-        <p role="alert" className="text-danger px-4 py-2">
-          {t(errorKey(update.error))}
-        </p>
-      )}
-    </Section>
+      {update.isError && <SettingsMessage>{t(errorKey(update.error))}</SettingsMessage>}
+    </SettingsGroup>
   )
 }

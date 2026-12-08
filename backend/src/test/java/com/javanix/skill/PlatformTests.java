@@ -86,7 +86,7 @@ class PlatformTests {
     void contentSecurityPolicyIsOnPagesApiAndNotFound() {
         var user = api.as(users.create());
         var expected = new String[] {"default-src 'self'", "script-src 'self'", "style-src 'self' 'unsafe-inline'",
-                "img-src 'self' data: https://avatars.githubusercontent.com https://auth.example.com",
+                "img-src 'self' data: https://avatars.githubusercontent.com https://auth.example.com https://*.example.com",
                 "font-src 'self' data:", "connect-src 'self' https://auth.example.com", "object-src 'none'",
                 "base-uri 'self'", "form-action 'self'", "frame-ancestors 'none'"};
         for (var response : new Api.Res[] {api.get("/tree/42"), user.get("/api/v1/me"), user.get("/api/v1/nope")}) {
@@ -101,7 +101,7 @@ class PlatformTests {
         var csp = api.get("/tree/42").header("Content-Security-Policy");
         var hosts = java.util.regex.Pattern.compile("https?://[^\\s;]+").matcher(csp).results()
                 .map(java.util.regex.MatchResult::group).distinct().toList();
-        assertThat(hosts).containsExactlyInAnyOrder("https://avatars.githubusercontent.com", "https://auth.example.com");
+        assertThat(hosts).containsExactlyInAnyOrder("https://avatars.githubusercontent.com", "https://auth.example.com", "https://*.example.com");
     }
 
     // the SPA loads no worker and no blob: those stay closed (pinmap opens them for MapLibre)

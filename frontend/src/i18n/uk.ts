@@ -37,7 +37,6 @@ export const uk: Dict = {
 
   'settings.title': 'Налаштування',
 
-  'account.title': 'Акаунт',
   'account.signOut': 'Вийти',
   'account.signOutFailed': 'Не вдалося вийти. Спробуйте ще раз.',
 
@@ -47,13 +46,7 @@ export const uk: Dict = {
   'prefs.useDevice': 'Використати пояс цього пристрою ({zone})',
 
   'about.title': 'Про застосунок',
-  'about.app': 'Застосунок',
-  'about.server': 'Сервер',
   'about.mismatch': 'Версії застосунку та сервера відрізняються. Перезавантажте сторінку.',
-  'about.unavailable': 'Недоступно',
-  'about.source': 'Вихідний код',
-  'about.sourceLabel': 'Вихідний код, відкриється в новій вкладці',
-  'about.licence': 'Ліцензія',
 
   'data.title': 'Дані акаунта',
   'data.export': 'Експортувати мої дані',

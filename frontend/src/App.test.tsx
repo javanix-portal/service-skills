@@ -1,5 +1,5 @@
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query'
-import { fireEvent, render, screen, waitFor } from '@testing-library/react'
+import { fireEvent, render, screen, waitFor, within } from '@testing-library/react'
 import { describe, expect, it, vi } from 'vitest'
 import App from './App'
 import { ADA, mockApi, setDevice, type MockOptions } from './test/mockApi'
@@ -99,11 +99,17 @@ describe('language of system text', () => {
     await waitFor(() => expect(document.documentElement.lang).toBe('uk'))
   })
 
-  it('leaves user-entered data as typed', async () => {
+  it('leaves user-entered data as typed (the name in the profile menu of the wide shell)', async () => {
+    vi.stubGlobal('matchMedia', (query: string) => ({
+      media: query,
+      matches: !query.includes('80rem'),
+      addEventListener: () => undefined,
+      removeEventListener: () => undefined,
+    }))
     await openSettings()
     fireEvent.change(screen.getByLabelText('Language'), { target: { value: 'ru' } })
     await screen.findByRole('heading', { name: 'Настройки' })
-    expect(screen.getByText(ADA.displayName)).toBeTruthy()
+    expect(screen.getByRole('button', { name: `Аккаунт: ${ADA.displayName}` })).toBeTruthy()
   })
 
   it('uses the stored locale over the device locale once settings are loaded', async () => {
@@ -131,7 +137,7 @@ describe('settings screen', () => {
   it('shows the sections in order', async () => {
     await openSettings()
     const titles = screen.getAllByRole('heading', { level: 2 }).map((h) => h.textContent)
-    expect(titles).toEqual(['Account', 'Language and timezone', 'About', 'Account data'])
+    expect(titles).toEqual(['Language and timezone', 'About', 'Account data'])
   })
 
   it('navigates to the end-session URL from the logout answer and drops the cache', async () => {
@@ -157,9 +163,14 @@ describe('settings screen', () => {
     expect(api.count('POST', '/api/v1/auth/logout')).toBe(2)
   })
 
-  it('shows initials when there is no avatar', async () => {
+  it('has no account block; on a phone a Back link comes first and Sign out last', async () => {
     await openSettings()
-    expect(screen.getByTestId('avatar-initials').textContent).toBe('AL')
+    expect(screen.queryByRole('heading', { name: 'Account' })).toBeNull()
+    const back = screen.getByRole('link', { name: 'Back to the tree' })
+    const h1 = screen.getByRole('heading', { level: 1, name: 'Settings' })
+    expect(back.compareDocumentPosition(h1) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy()
+    const buttons = screen.getAllByRole('button')
+    expect(buttons.at(-1)?.textContent).toBe('Sign out')
   })
 
   it('signs out, sending the CSRF token on the POST only', async () => {
@@ -231,8 +242,11 @@ describe('timezone detection', () => {
 describe('about and versions', () => {
   it('shows the frontend and the server version with commit', async () => {
     await openSettings({ info: { version: '1.2.3', commit: 'abc1234' } })
-    expect(screen.getByTestId('app-version').textContent).toBe('dev')
-    await waitFor(() => expect(screen.getByTestId('server-version').textContent).toBe('1.2.3 (abc1234)'))
+    const about = within(screen.getByRole('region', { name: 'About' }))
+    expect(about.getByText('Version').nextElementSibling?.textContent).toBe('Skill Tree dev')
+    await waitFor(() =>
+      expect(about.getByText('Server version').nextElementSibling?.textContent).toBe('1.2.3 (abc1234)'),
+    )
   })
 })
 
