@@ -2,6 +2,20 @@
 
 The version of a release is its git tag (`vX.Y.Z`); the history before `v0.1.0` is in git.
 
+## [0.2.1]
+
+### Added
+- **Single sign-out (OIDC Back-Channel Logout, receiving side).** Signing out of any portal app now ends this app's session too: the identity provider posts a signed `logout_token` to `POST /api/v1/auth/oidc/backchannel-logout` and every session of that user is ended, so another app can no longer stay signed in as the previous user. Comes with `com.javanix.portal:identity` 0.2.0 (was 0.1.3); the sign-in now indexes the session by the IdP subject. **Sessions created before this version are not ended by it**: sign in again once.
+- Chart: the NetworkPolicy admits the identity provider's namespace (`networkPolicy.appClientsNamespaceLabels: kubernetes.io/metadata.name: idp`) so its server can reach that endpoint.
+
+### Changed
+- The signed-in user (`/me`) is asked again whenever the tab regains focus, so a session that ended elsewhere takes the page to the sign-in screen without a reload (until now only a failing request did).
+- The sign-in screen shows the session-ended notice (the text existed but was never displayed).
+- Frontend: `@javanix-portal/widgets` 0.3.2 -> 0.3.4. The sign-in screen pieces come from it (`SessionEndedNotice`, `SignInLink`, `SIGN_IN_PATH`), the local `sessionEnded` module is gone. The address the server returns on sign-out is now checked (`safeRedirect`): only http(s) or a path of this origin is followed.
+
+### Fixed
+- The avatar loads a picture sized to its tile instead of the full-size GitHub image, shows the letter tile while it loads and retries a failed load once, so it no longer stays a letter until the page is refreshed (widgets 0.3.3).
+
 ## [0.2.0]
 
 The tree screen rework (change `ux-rework`, `docs/openspec/changes/ux-rework/`): navigation, panels, menus and graph editing, and four new domain rules.

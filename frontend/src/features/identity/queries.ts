@@ -1,16 +1,26 @@
+import { markSessionEnded, safeRedirect } from '@javanix-portal/widgets'
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import { api } from '../../api/client'
 import { ApiError } from '../../api/problems'
 
 export const ME_KEY = ['me'] as const
 
-/** The signed-in user, or null when the session is missing (401). */
+/**
+ * The signed-in user, or null when the session is missing (401). Asked again whenever the tab regains focus: the session
+ * can end elsewhere (signing out of another portal app ends it everywhere), and without a request the page would show a
+ * signed-in screen until it is reloaded. A 401 after having been signed in says so on the sign-in screen.
+ */
 export function useMe() {
   return useQuery({
     queryKey: ME_KEY,
-    queryFn: async () => {
+    staleTime: 0,
+    refetchOnWindowFocus: 'always',
+    queryFn: async ({ client }) => {
       const { data, error, response } = await api.GET('/api/v1/me')
-      if (response.status === 401) return null
+      if (response.status === 401) {
+        if (client.getQueryData(ME_KEY)) markSessionEnded()
+        return null
+      }
       if (error) throw new ApiError(error)
       return data
     },
@@ -33,7 +43,7 @@ export function useSignOut() {
     },
     onSuccess: (data) => {
       qc.clear()
-      window.location.assign(data.redirectUrl)
+      window.location.assign(safeRedirect(data.redirectUrl))
     },
   })
   return { signOut: () => mutate(), failed: isError }

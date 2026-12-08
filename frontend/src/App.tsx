@@ -1,5 +1,6 @@
 import { useQueryClient } from '@tanstack/react-query'
 import { lazy, Suspense, useEffect } from 'react'
+import { markSessionEnded } from '@javanix-portal/widgets'
 import { onUnauthorized } from './api/client'
 import { errorKey } from './api/problems'
 import { LoginPage } from './features/identity/LoginPage'
@@ -79,7 +80,11 @@ export default function App() {
   }, [locale])
 
   useEffect(() => {
-    onUnauthorized(() => qc.setQueryData(ME_KEY, null))
+    onUnauthorized(() => {
+      // a 401 for someone who was signed in is the end of the session: say so on the sign-in screen
+      if (qc.getQueryData(ME_KEY)) markSessionEnded()
+      qc.setQueryData(ME_KEY, null)
+    })
   }, [qc])
 
   let content
