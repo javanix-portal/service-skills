@@ -1,6 +1,6 @@
 name: ci
 
-# The pipeline is the portal's reusable workflow (infrastructure repository, docs/runbooks/app-ci.md): this file only
+# The pipeline is the portal's reusable workflow (internal-ci repository, docs/app-ci.md): this file only
 # sets the triggers and the app's inputs. The called jobs show as "ci / backend", "ci / image" and so on.
 on:
   push:
@@ -22,8 +22,8 @@ jobs:
       contents: write   # github-release creates the GitHub Release of a tag
       packages: write
       pull-requests: read
-    # the owner's own repository: deliberately left on @main (not pinned to a SHA); portal-ref must name the same ref
-    uses: javanix-portal/infrastructure/.github/workflows/app-ci.yml@main
+    # the owner's own repository: on the moving major tag @v1 (not pinned to a SHA); portal-ref defaults to v1, keep it equal to this ref
+    uses: javanix-portal/internal-ci/.github/workflows/app-ci.yml@v1
     with:
       app: skills
       title: Skill Tree

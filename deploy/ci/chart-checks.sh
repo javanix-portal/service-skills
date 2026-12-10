@@ -1,6 +1,6 @@
 #!/bin/sh
 # Skill-specific chart checks: the values schema must hold the app's contract. Generic checks (lint, kubeconform,
-# forbidden kinds) are the portal's reusable workflow, or ../infrastructure/scripts/ci/chart-static.sh locally.
+# forbidden kinds) are the portal's reusable workflow, or ../internal-ci/scripts/ci/chart-static.sh locally.
 # Usage: deploy/ci/chart-checks.sh [chart dir] [values file]
 set -eu
 root=$(cd "$(dirname "$0")/../.." && pwd)

@@ -6,7 +6,7 @@ plugins {
 }
 
 group = "com.javanix"
-// both come from the portal's scripts/ci/version.sh (infrastructure repository) in CI and the image build; .git is not in the Docker context, so the commit is never read here
+// both come from the portal's scripts/ci/version.sh (internal-ci repository) in CI and the image build; .git is not in the Docker context, so the commit is never read here
 version = providers.gradleProperty("appVersion").getOrElse("0.1.0-SNAPSHOT")
 val gitSha = providers.gradleProperty("gitSha").getOrElse("unknown")
 
