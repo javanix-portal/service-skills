@@ -1,6 +1,16 @@
 # Weekly dependency updates, one grouped pull request per ecosystem so that a single maintainer reviews few of them.
 # Spring Boot and Spring Modulith move together: review them as one change.
 version: 2
+
+# The portal's shared Java libraries: a public static Maven repository on GitHub Pages. Dependabot treats a repository that
+# answers 404 for most artifacts as private and fails without credentials, so it is declared here with throw-away ones: the
+# repository ignores them. The password is a Dependabot secret (Settings > Secrets and variables > Dependabot) of any value.
+registries:
+  portal-libs:
+    type: maven-repository
+    url: https://javanix-portal.github.io/shared-java-libs/maven
+    username: public
+    password: ${{secrets.PORTAL_LIBS_PASSWORD}}
 updates:
   - package-ecosystem: github-actions
     directory: /
@@ -11,6 +21,7 @@ updates:
   - package-ecosystem: gradle
     directory: /backend
     schedule: {interval: weekly}
+    registries: [portal-libs]
     groups:
       spring: {patterns: ['org.springframework*', 'io.spring*']}
       backend-minor-and-patch:
