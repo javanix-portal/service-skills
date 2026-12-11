@@ -1,7 +1,7 @@
 # syntax=docker/dockerfile:1
 # Skill Tree: JVM + AOT + tuned flags on a jlink-minimized Java runtime (design: docs/openspec/changes/portal-integration/design.md section 7).
 # Build: docker build -f deploy/Dockerfile --secret id=npm_token,env=NODE_AUTH_TOKEN .
-# Base images are pinned by digest (the tag is the human-readable part; Dependabot, ecosystem docker, proposes updates).
+# Base images are pinned by digest (the tag is the human-readable part; Renovate proposes the updates).
 # alpine gets `apk upgrade` at build time, so security fixes of the packages still arrive.
 # The jlink and runtime stages are the same in the four Java services (service-idp, -rwx, -skills, -pinmap): change one, change all.
 
