@@ -23,6 +23,8 @@ updates:
     schedule: {interval: weekly}
     registries: [portal-libs]
     groups:
+      # the portal's own libraries (identity, web, testkit) are pinned together: one pull request
+      portal-libs: {patterns: ['com.javanix.portal*']}
       spring: {patterns: ['org.springframework*', 'io.spring*']}
       backend-minor-and-patch:
         update-types: [minor, patch]
