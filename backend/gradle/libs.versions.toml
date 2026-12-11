@@ -5,7 +5,7 @@ openapi-generator = "7.28.0"
 graalvm-buildtools = "1.1.20"
 # the portal's shared libraries (shared-java-libs), each versioned by its own tag
 portal-identity = "0.2.1"
-portal-web = "0.1.6"
+portal-web = "0.1.7"
 portal-testkit = "0.1.2"
 
 [libraries]
