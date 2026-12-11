@@ -1,0 +1,47 @@
+# Weekly dependency updates, one grouped pull request per ecosystem so that a single maintainer reviews few of them.
+# Spring Boot and Spring Modulith move together: review them as one change.
+version: 2
+
+# The portal's shared Java libraries: a public static Maven repository on GitHub Pages. Dependabot treats a repository that
+# answers 404 for most artifacts as private and fails without credentials, so it is declared here with throw-away ones: the
+# repository ignores them. The password is a Dependabot secret (Settings > Secrets and variables > Dependabot) of any value.
+registries:
+  portal-libs:
+    type: maven-repository
+    url: https://javanix-portal.github.io/shared-java-libs/maven
+    username: public
+    password: ${{secrets.PORTAL_LIBS_PASSWORD}}
+updates:
+  - package-ecosystem: github-actions
+    directory: /
+    schedule: {interval: weekly}
+    groups:
+      actions: {patterns: ['*']}
+
+  - package-ecosystem: gradle
+    directory: /backend
+    schedule: {interval: weekly}
+    registries: [portal-libs]
+    # identity, web and testkit come as pull requests of the release workflow of shared-java-libs (internal-ci/docs/dependencies.md)
+    ignore:
+      - dependency-name: 'com.javanix.portal:*'
+    groups:
+      spring: {patterns: ['org.springframework*', 'io.spring*']}
+      backend-minor-and-patch:
+        update-types: [minor, patch]
+        exclude-patterns: ['org.springframework*', 'io.spring*']
+
+  - package-ecosystem: npm
+    directory: /frontend
+    schedule: {interval: weekly}
+    groups:
+      frontend-minor-and-patch: {update-types: [minor, patch]}
+    # @javanix-portal/widgets is on GitHub Packages (Dependabot has no token): its pull requests come from the release workflow of ui-widgets
+    ignore:
+      - dependency-name: '@javanix-portal/widgets'
+
+  - package-ecosystem: docker
+    directory: /deploy
+    schedule: {interval: weekly}
+    groups:
+      app-image: {patterns: ['*']}
