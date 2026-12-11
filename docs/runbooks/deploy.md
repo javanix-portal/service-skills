@@ -14,8 +14,8 @@ One pass, in this order. Items 1 to 3 are the portal's prerequisites (section 2)
 2. The widgets package `@javanix-portal/widgets` (repository `javanix-portal/ui-widgets`) is public, so any job token reads it; CI passes its own `github.token` as `NODE_AUTH_TOKEN`. No access grant is needed (a private package of the organization could not be granted to this repository anyway).
 3. Before the first push, check that every action SHA pinned in `.github/workflows/ci.yml` exists: `git ls-remote https://github.com/<owner>/<action> <tag>`.
 4. Commit everything, push `main`, wait for the first CI run (`ci.yml`); fix what it shows. Do not tag a red `main`.
-5. Dry run from the portal repo: `scripts/release.sh skills minor -n` (expects `0.0.0 -> 0.1.0`; it refuses a dirty tree or a `main` that differs from `origin/main`).
-6. Release: `scripts/release.sh skills minor`. It pushes the annotated tag `v0.1.0`; CI builds the image, smoke-tests it and pushes the image and the OCI chart `charts/skills:0.1.0`.
+5. Write the notes under `## [Unreleased]` of CHANGELOG.md and merge them to `main`.
+6. Release: Actions > `release` > Run workflow (`minor`), merge the pull request it opens. The merge makes the annotated tag `vX.Y.Z`; CI builds the image, smoke-tests it and pushes the image and the OCI chart `charts/skills:0.1.0`.
 7. GitHub, profile, Packages: make `skills` (image) and `charts/skills` (chart) public. A package created by CI is private; the symptom is `ImagePullBackOff` or `401` on `helm pull`. Check: `docker buildx imagetools inspect ghcr.io/davydov-vyacheslav/skills:0.1.0`.
 8. Install (section 4) with the production values, then the post-deploy checks (section 5). Note the amd64 memory reading (`kubectl -n skills top pod`) in `status.md` of the change.
 9. Rollback and failed first install: section 6. A first install that dies before Flyway leaves an empty database, so just fix and rerun section 4.
@@ -24,7 +24,7 @@ One pass, in this order. Items 1 to 3 are the portal's prerequisites (section 2)
 
 | Step | Who |
 |---|---|
-| Tag `vX.Y.Z` on `main` (first tag `v0.1.0`) | owner, with the portal's `scripts/release.sh skills <major|minor|patch>` (repository directory `service-skills` in the workspace, `javanix-skills` on GitHub) |
+| Tag `vX.Y.Z` on `main` (first tag `v0.1.0`) | made from the merged pull request of the Release button (Actions > `release`, guide `internal-ci/docs/release.md`) |
 | Build and push the image `ghcr.io/davydov-vyacheslav/skills:X.Y.Z` | CI on the tag (`ci.yml`, task C2; never run on GitHub yet) |
 | Package and push the OCI chart with `--version X.Y.Z --app-version X.Y.Z` | CI on the tag (task C2, `release` job; until then section 3) |
 | Make both GHCR packages public: image `skills` and chart `charts/skills`, in GitHub package settings, Change visibility (once, after the first tag has pushed them; CI cannot do it, same as rwx) | owner |
@@ -177,7 +177,7 @@ Owned by the portal (k3s, cert-manager, CNPG, the IdP): skills is affected as fo
 
 ## 8. Open points
 
-- CI packaging and push of the OCI chart (task C2) and the `skills` entry in the portal's `scripts/release.sh`.
+- CI packaging and push of the OCI chart (task C2) (the release itself is the Release button now).
 - Who installs in production: the owner by hand, a CI job on the tag, or ansible (owner question; CI would need a kubeconfig secret). The first-deploy runbook details wait for the first tag (task C6).
 - Backups of the CNPG cluster: until they exist, the first deploy has no recovery point.
 - The IdP end-session behaviour (P1) and the origin hosting `apps.json` (P7).
