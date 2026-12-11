@@ -179,4 +179,4 @@ No `ServiceMonitor` or dashboard is part of this chart (non-goal of the change).
 
 ## 10. Relation to the portal
 
-This repo is a consumer. The portal repo owns the sealed Secrets, `envs/<env>` values, the database entry, the IdP client registration, DNS, certificates, the node and the release script entry for skills (`scripts/release.sh skills` exists). Skills owns the app, the chart, the image and its CI, the runbooks for deploying and checking skills (`docs/runbooks/`), and this contract. A change to a section here is a change to the matching file in the portal repo and is announced in the OpenSpec change that makes it.
+This repo is a consumer. The portal repo owns the sealed Secrets, `envs/<env>` values, the database entry, the IdP client registration, DNS, certificates, the node and the release process (the Release button of `service-skills`). Skills owns the app, the chart, the image and its CI, the runbooks for deploying and checking skills (`docs/runbooks/`), and this contract. A change to a section here is a change to the matching file in the portal repo and is announced in the OpenSpec change that makes it.
