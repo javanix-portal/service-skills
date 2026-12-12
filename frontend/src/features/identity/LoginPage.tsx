@@ -1,6 +1,7 @@
-import { SessionEndedNotice, SignInLink } from '@javanix-portal/widgets'
+import { PortalLegalLinks, SessionEndedNotice, SignInLink, labelsByLocale } from '@javanix-portal/widgets'
 import { lazy, Suspense } from 'react'
-import { useT } from '../../i18n'
+import { useLocale, useT } from '../../i18n'
+import { useAppsUrl } from '../shell/usePortal'
 import { primaryClass } from '../../components/Section'
 
 // a faded picture of the sample tree behind the card; loaded after the first paint, the plain page is the fallback
@@ -8,6 +9,8 @@ const SamplePreview = lazy(() => import('./SamplePreview'))
 
 export function LoginPage({ failed }: { failed: boolean }) {
   const t = useT()
+  const locale = useLocale()
+  const appsUrl = useAppsUrl(true)
   return (
     <>
       <Suspense fallback={null}>
@@ -29,6 +32,7 @@ export function LoginPage({ failed }: { failed: boolean }) {
             </p>
           )}
           <SignInLink className={`${primaryClass} flex items-center justify-center`}>{t('login.button')}</SignInLink>
+          {appsUrl && <PortalLegalLinks appsUrl={appsUrl} labels={labelsByLocale[locale]} className="text-muted" />}
         </div>
       </main>
     </>

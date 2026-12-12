@@ -21,7 +21,9 @@ class PortalTests {
     }
 
     @Test
-    void anonymousIsProblem401() {
-        api.get("/api/v1/portal").expectProblem(401, "unauthorized");
+    void portalSettingsArePublicAndCarryOnlyTheAppsUrl() {
+        var res = api.get("/api/v1/portal").expect(200);
+        assertThat(res.<String>json("$.appsUrl")).isEqualTo("https://auth.example.com/apps.json");
+        assertThat(res.body()).doesNotContain("privacyUrl").doesNotContain("termsUrl");
     }
 }

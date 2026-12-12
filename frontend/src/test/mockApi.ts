@@ -19,6 +19,8 @@ export interface MockOptions {
   info?: { version: string; commit: string }
   /** `GET /portal`: the apps.json URL (null, the default: no switcher). */
   appsUrl?: string | null
+  /** The `portal` object of the `apps.json` served at `appsUrl`; unset: that fetch fails (404). */
+  portal?: { privacyUrl?: string; termsUrl?: string }
   settingsStatus?: number
   deleteStatus?: number
   logoutRedirect?: string
@@ -295,8 +297,18 @@ export function mockApi(options: MockOptions = {}): MockApi {
     treeProblem: options.treeProblem,
   }
 
-  vi.stubGlobal('fetch', async (request: Request) => {
+  vi.stubGlobal('fetch', async (input: Request | string | URL, init?: RequestInit) => {
+    const request = input instanceof Request ? input : new Request(input, init)
     const path = new URL(request.url).pathname
+    // the portal's apps.json (the widgets fetch it with a plain URL); not an API call, so not recorded
+    if (path === '/apps.json') {
+      if (options.portal === undefined) return new Response(null, { status: 404 })
+      return json({
+        version: 1,
+        apps: [{ id: 'skills', name: 'Skill Tree', url: 'https://skills.example/' }],
+        portal: options.portal,
+      })
+    }
     const text = await request.clone().text()
     const body: unknown = text ? JSON.parse(text) : undefined
     state.calls.push({ method: request.method, path, body, headers: request.headers })

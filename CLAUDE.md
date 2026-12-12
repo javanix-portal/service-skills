@@ -34,6 +34,7 @@ Skill Tree: a personal-development skill tree. Pillars (directions: sport, certi
 Modular monolith: Spring Modulith modules, OpenAPI-first contract, one image serving the built frontend. Roadmap and phases: `docs/ROADMAP.md`.
 - Backend: Java 25, Spring Boot 4.2, Gradle Kotlin DSL, Spring Modulith, PostgreSQL + JPA + Flyway. OpenAPI-first: `api/openapi.yaml` is the contract; server interfaces and the TS client are generated.
 - Frontend: React + TS + Vite, Tailwind, TanStack Query, built to static assets served by the Spring jar (one image).
+- Legal: privacy and terms URLs come from the portal `apps.json` (`portal` object); no cookie banner, no analytics (owner decision); see `docs/openspec/changes/legal-pages/` and `infrastructure/portal/README.md`.
 - Auth: multi-user, through the portal IdP only (OIDC, client `skills`; the IdP does the GitHub hop, this repo has no GitHub code, credential type `oidc`). Every user-owned table has `user_id`, every query is scoped, cross-user access returns 404, each module has an isolation test.
 - Deploy: Helm chart on `portal-lib` (namespace `skills`, release `skills`), image `ghcr.io/davydov-vyacheslav/skills` from `deploy/Dockerfile`, database `skills` on the portal's PostgreSQL cluster. Shell: `@javanix-portal/widgets` (GitHub Packages). Repository: https://github.com/davydov-vyacheslav/javanix-skills.
 - Offline-first PWA (IndexedDB cache + mutation outbox, idempotent writes with client UUIDs), delivered as a later phase.

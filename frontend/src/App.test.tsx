@@ -42,6 +42,19 @@ describe('login page', () => {
     expect(screen.queryByRole('alert')).toBeNull()
   })
 
+  it('links the portal privacy policy and terms from the sign-in card', async () => {
+    mockApi({
+      me: null,
+      appsUrl: 'https://portal.example/apps.json',
+      portal: { privacyUrl: 'https://portal.example/privacy', termsUrl: 'https://portal.example/terms' },
+    })
+    renderApp()
+    const nav = await screen.findByRole('navigation', { name: 'Legal' })
+    expect(within(nav).getByRole('link', { name: 'Privacy Policy' }).getAttribute('href')).toBe(
+      'https://portal.example/privacy',
+    )
+  })
+
   it('shows a faded, inert preview of the sample tree that screen readers skip and that calls nothing', async () => {
     const api = mockApi({ me: null })
     const { container } = renderApp()
@@ -56,7 +69,8 @@ describe('login page', () => {
     expect(screen.getAllByRole('link').map((l) => l.textContent)).toEqual(['Sign in'])
     expect(screen.queryByRole('button')).toBeNull()
     expect(screen.queryByRole('navigation')).toBeNull()
-    expect(api.calls.map((c) => `${c.method} ${c.path}`)).toEqual(['GET /api/v1/me'])
+    // the sign-in card reads the apps.json address (public) for its legal links
+    expect(api.calls.map((c) => `${c.method} ${c.path}`).sort()).toEqual(['GET /api/v1/me', 'GET /api/v1/portal'])
   })
 
   it('shows one generic message after a failed login', async () => {
@@ -236,6 +250,19 @@ describe('timezone detection', () => {
     expect((await screen.findByRole('alert')).textContent).toBe('The value is not valid.')
     expect((screen.getByLabelText('Timezone') as HTMLSelectElement).value).toBe('Europe/London')
     expect(api.settings.timezone).toBe('Europe/London')
+  })
+})
+
+describe('legal links in settings', () => {
+  it('adds the portal privacy and terms rows to About', async () => {
+    await openSettings({
+      appsUrl: 'https://portal.example/apps.json',
+      portal: { privacyUrl: 'https://portal.example/privacy', termsUrl: 'https://portal.example/terms' },
+    })
+    const about = within(screen.getByRole('region', { name: 'About' }))
+    expect((await about.findByRole('link', { name: /Terms of Use/ })).getAttribute('href')).toBe(
+      'https://portal.example/terms',
+    )
   })
 })
 

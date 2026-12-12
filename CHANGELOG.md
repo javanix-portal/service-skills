@@ -4,6 +4,8 @@ The version of a release is its git tag (`vX.Y.Z`), made when the pull request o
 
 ## [Unreleased]
 
+- The sign-in screen and Settings (About) link to the portal's privacy policy and terms (from the portal `apps.json`); `GET /api/v1/portal` is now public.
+
 ## [0.2.5] (2026-12-11)
 
 - No changes were recorded for this release.

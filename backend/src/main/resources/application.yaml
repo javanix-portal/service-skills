@@ -25,8 +25,8 @@ spring:
 # from com.javanix.portal:identity. What differs here:
 portal:
   security:
-    # readable without a session
-    public-get: /api/v1/info
+    # readable without a session (the sign-in screen reads the portal's apps.json URL from the portal settings)
+    public-get: /api/v1/info,/api/v1/portal
 # portal.auth.idp.{issuer,internal-url,client-id,client-secret} are set by the operator (PORTAL_AUTH_IDP_*, the secret also as a
 # configtree file); a blank required one fails startup. portal.apps-url (PORTAL_APPS_URL) is the portal apps.json for the app
 # switcher; absent = no switcher.
