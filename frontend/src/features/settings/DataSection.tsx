@@ -1,19 +1,17 @@
-import { AccountDataSection } from '@javanix-portal/widgets'
-import { useQueryClient } from '@tanstack/react-query'
+import { AccountDataSection, CSRF_COOKIE, CSRF_HEADER, readCookie, safeRedirect } from '@javanix-portal/widgets'
 import { api } from '../../api/client'
 import { ApiError, errorKey } from '../../api/problems'
 import { useT } from '../../i18n'
-import { ME_KEY } from '../identity/queries'
-import { SETTINGS_KEY } from './queries'
 
 function fileName(disposition: string | null): string {
   return /filename="?([^";]+)"?/.exec(disposition ?? '')?.[1] ?? 'skill-tree-export.json'
 }
 
+class DeleteFailedError extends Error {}
+
 /** Export of the user's data and deletion of the account: the flow is the widgets `AccountDataSection`, the calls and the texts are ours. */
 export function DataSection() {
   const t = useT()
-  const qc = useQueryClient()
 
   async function exportData() {
     const { data, error, response } = await api.GET('/api/v1/me/export', { parseAs: 'blob' })
@@ -26,11 +24,28 @@ export function DataSection() {
     URL.revokeObjectURL(url)
   }
 
-  async function deleteAccount() {
-    const { error } = await api.DELETE('/api/v1/me')
-    if (error !== undefined) throw new ApiError(error)
-    qc.removeQueries({ queryKey: SETTINGS_KEY })
-    qc.setQueryData(ME_KEY, null)
+  /**
+   * The dialog is the only confirmation. The shared library's `POST /account/delete` has the IdP erase the identity (the app's data follows by back-channel) and answers `{redirect}`;
+   * any non-2xx (or a network failure) means nothing was deleted, so the rejection keeps the dialog open with an error and allows a retry.
+   */
+  async function deleteAccount(): Promise<void> {
+    let redirect: string | null
+    try {
+      const token = readCookie(CSRF_COOKIE)
+      const response = await fetch('/account/delete', {
+        method: 'POST',
+        credentials: 'same-origin',
+        headers: { Accept: 'application/json', ...(token ? { [CSRF_HEADER]: token } : {}) },
+      })
+      if (!response.ok) throw new DeleteFailedError()
+      const body = (await response.json()) as { redirect?: string | null }
+      redirect = typeof body.redirect === 'string' && body.redirect !== '' ? body.redirect : null
+    } catch {
+      throw new DeleteFailedError()
+    }
+    window.location.assign(redirect === null ? '/' : safeRedirect(redirect))
+    // never settles: the section keeps the dialog busy until the page is gone, so a second tap does nothing
+    return new Promise<void>(() => {})
   }
 
   return (
@@ -45,7 +60,7 @@ export function DataSection() {
         deleteAccountConfirm: t('data.deleteConfirm'),
       }}
       deleteBody={t('data.deleteBody')}
-      errorText={(e) => t(errorKey(e))}
+      errorText={(e) => (e instanceof DeleteFailedError ? t('data.deleteFailed') : t(errorKey(e)))}
       onExport={exportData}
       onDelete={deleteAccount}
     />

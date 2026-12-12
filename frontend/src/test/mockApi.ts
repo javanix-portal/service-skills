@@ -22,8 +22,11 @@ export interface MockOptions {
   /** The `portal` object of the `apps.json` served at `appsUrl`; unset: that fetch fails (404). */
   portal?: { privacyUrl?: string; termsUrl?: string }
   settingsStatus?: number
-  deleteStatus?: number
   logoutRedirect?: string
+  /** `POST /account/delete` answers `{redirect}` with this value (default null). */
+  deleteRedirect?: string | null
+  /** `POST /account/delete` answers 502 idp_unreachable (nothing deleted); clear it to let a retry succeed. */
+  deleteFails?: boolean
   /** `POST /auth/logout` answers 403 csrf, or the connection fails; clear it to let a retry succeed. */
   logoutFails?: 'csrf' | 'network'
   exportStatus?: number
@@ -298,7 +301,10 @@ export function mockApi(options: MockOptions = {}): MockApi {
   }
 
   vi.stubGlobal('fetch', async (input: Request | string | URL, init?: RequestInit) => {
-    const request = input instanceof Request ? input : new Request(input, init)
+    const request =
+      input instanceof Request
+        ? input
+        : new Request(typeof input === 'string' ? new URL(input, 'http://localhost') : input, init)
     const path = new URL(request.url).pathname
     // the portal's apps.json (the widgets fetch it with a plain URL); not an API call, so not recorded
     if (path === '/apps.json') {
@@ -331,8 +337,10 @@ export function mockApi(options: MockOptions = {}): MockApi {
         if (options.logoutFails === 'csrf') return problem(403, 'csrf')
         state.me = null
         return json({ redirectUrl: options.logoutRedirect ?? '/' })
+      case 'POST /account/delete':
+        if (options.deleteFails) return new Response(JSON.stringify({ error: 'idp_unreachable' }), { status: 502 })
+        return json({ redirect: options.deleteRedirect ?? null })
       case 'DELETE /api/v1/me':
-        if (options.deleteStatus && options.deleteStatus !== 204) return problem(options.deleteStatus, 'unknown')
         state.me = null
         return new Response(null, { status: 204 })
       case 'GET /api/v1/me/export':

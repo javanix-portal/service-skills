@@ -278,14 +278,67 @@ describe('about and versions', () => {
 })
 
 describe('account data', () => {
-  it('deletes the account after confirmation', async () => {
-    const { api } = await openSettings()
+  async function confirmDelete(options: MockOptions = {}) {
+    const opened = await openSettings(options)
+    const assign = stubAssign()
     fireEvent.click(screen.getByRole('button', { name: 'Delete account' }))
-    const dialog = screen.getByRole('dialog')
-    expect(dialog.textContent).toContain('permanently')
-    fireEvent.click(screen.getByRole('button', { name: 'Delete' }))
-    expect(await screen.findByRole('link', { name: 'Sign in' })).toBeTruthy()
-    expect(api.count('DELETE', '/api/v1/me')).toBe(1)
+    return { ...opened, assign, confirm: screen.getByRole('button', { name: 'Delete' }) as HTMLButtonElement }
+  }
+
+  it('shows the portal-wide text in the dialog', async () => {
+    await openSettings()
+    fireEvent.click(screen.getByRole('button', { name: 'Delete account' }))
+    const text = screen.getByRole('dialog').textContent ?? ''
+    expect(text).toContain('whole Javanix portal')
+    expect(text).toContain('RWX, Skill Tree, Pin-map')
+    expect(text).toContain('only this app')
+  })
+
+  it('posts /account/delete with the CSRF header, follows the redirect and stays busy', async () => {
+    document.cookie = 'XSRF-TOKEN=tok123'
+    const { api, assign, confirm } = await confirmDelete({ deleteRedirect: 'https://portal.example/goodbye' })
+    fireEvent.click(confirm)
+    await waitFor(() => expect(assign).toHaveBeenCalledWith('https://portal.example/goodbye'))
+    fireEvent.click(confirm)
+    await wait()
+    expect(api.count('POST', '/account/delete')).toBe(1)
+    expect(api.calls.find((c) => c.path === '/account/delete')?.headers.get('X-XSRF-TOKEN')).toBe('tok123')
+    expect(assign).toHaveBeenCalledTimes(1)
+    expect(confirm.disabled).toBe(true)
+    expect(screen.getByRole('dialog')).toBeTruthy()
+    expect(api.count('DELETE', '/api/v1/me')).toBe(0)
+  })
+
+  it('goes to / when the redirect is null', async () => {
+    const { assign, confirm } = await confirmDelete({ deleteRedirect: null })
+    fireEvent.click(confirm)
+    await waitFor(() => expect(assign).toHaveBeenCalledWith('/'))
+  })
+
+  it('goes to / when the redirect is not http(s) or same-origin', async () => {
+    const { assign, confirm } = await confirmDelete({ deleteRedirect: 'javascript:alert(1)' })
+    fireEvent.click(confirm)
+    await waitFor(() => expect(assign).toHaveBeenCalledWith('/'))
+  })
+
+  it('keeps the dialog open with an error on failure and allows a retry', async () => {
+    const options: MockOptions = { deleteFails: true, deleteRedirect: null }
+    const { api, assign, confirm } = await confirmDelete(options)
+    fireEvent.click(confirm)
+    expect(await screen.findByText('Could not delete the account. Nothing was deleted; try again.')).toBeTruthy()
+    expect(assign).not.toHaveBeenCalled()
+    expect(screen.getByRole('dialog')).toBeTruthy()
+    await waitFor(() => expect(confirm.disabled).toBe(false))
+    options.deleteFails = false
+    fireEvent.click(confirm)
+    await waitFor(() => expect(assign).toHaveBeenCalledWith('/'))
+    expect(api.count('POST', '/account/delete')).toBe(2)
+  })
+
+  it('shows the portal-wide deletion text in Russian', async () => {
+    await openSettings({ settings: { locale: 'ru' } })
+    fireEvent.click(screen.getByRole('button', { name: 'Удалить аккаунт' }))
+    expect(screen.getByRole('dialog').textContent).toContain('во всём портале Javanix')
   })
 
   it('deletes nothing when cancelled', async () => {
@@ -294,15 +347,6 @@ describe('account data', () => {
     fireEvent.click(screen.getByRole('button', { name: 'Cancel' }))
     expect(screen.queryByRole('dialog')).toBeNull()
     expect(api.count('DELETE', '/api/v1/me')).toBe(0)
-  })
-
-  it('keeps the dialog open with an error when the delete fails', async () => {
-    const { api } = await openSettings({ deleteStatus: 500 })
-    fireEvent.click(screen.getByRole('button', { name: 'Delete account' }))
-    fireEvent.click(screen.getByRole('button', { name: 'Delete' }))
-    expect((await screen.findByRole('alert')).textContent).toBe('Something went wrong. Please try again.')
-    expect(screen.getByRole('dialog')).toBeTruthy()
-    expect(api.me).not.toBeNull()
   })
 
   it('downloads the export under the server file name', async () => {

@@ -1,6 +1,7 @@
 package com.javanix.skill.identity.internal;
 
 import com.javanix.portal.identity.AccountDisabledException;
+import com.javanix.portal.identity.AccountErasure;
 import com.javanix.portal.identity.ExternalProfile;
 import com.javanix.portal.identity.PortalAccounts;
 import com.javanix.skill.identity.UserCreatedEvent;
@@ -20,10 +21,10 @@ import org.springframework.transaction.annotation.Transactional;
 
 /**
  * Everything identity does to an account: login-or-create (the library's sign-in calls it through {@link PortalAccounts}),
- * profile, delete.
+ * profile, delete, and the erasure the IdP asks for when the user deletes the portal account ({@link AccountErasure}).
  */
 @Service
-public class AccountService implements PortalAccounts {
+public class AccountService implements PortalAccounts, AccountErasure {
 
     private final UserRepository users;
     private final CredentialRepository credentials;
@@ -87,6 +88,18 @@ public class AccountService implements PortalAccounts {
     public void delete(UUID userId) {
         sessions.findByPrincipalName(userId.toString()).keySet().forEach(sessions::deleteById);
         users.deleteById(userId);
+    }
+
+    /**
+     * The IdP deleted the portal account whose subject is {@code sub} (back-channel event
+     * {@code urn:javanix-portal:event:account-deleted}): erase the same data as the user's own delete. The subject is the
+     * {@code external_id} of the {@code oidc} credential. A subject this app does not know (never signed in here, or
+     * already erased) is a no-op, so a redelivery succeeds; a failure propagates and the IdP retries.
+     */
+    @Override
+    @Transactional
+    public void erase(String sub) {
+        credentials.findByTypeAndExternalId(CredentialEntity.TYPE, sub).ifPresent(c -> delete(c.getUserId()));
     }
 
     private static String firstNonNull(String first, String second, String fallback) {

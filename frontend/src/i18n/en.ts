@@ -50,7 +50,9 @@ export const en = {
   'data.export': 'Export my data',
   'data.delete': 'Delete account',
   'data.deleteTitle': 'Delete account?',
-  'data.deleteBody': 'This permanently deletes your account and all your data. It cannot be undone.',
+  'data.deleteBody':
+    'This deletes your account in the whole Javanix portal (RWX, Skill Tree, Pin-map), not just this app, and it cannot be undone. "Export my data" exports only this app\'s data, so export each app you use before deleting. The deletion happens right after you confirm, then you are taken to the portal page.',
+  'data.deleteFailed': 'Could not delete the account. Nothing was deleted; try again.',
   'data.deleteConfirm': 'Delete',
   'data.exporting': 'Preparing…',
 

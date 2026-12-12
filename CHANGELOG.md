@@ -5,6 +5,8 @@ The version of a release is its git tag (`vX.Y.Z`), made when the pull request o
 ## [Unreleased]
 
 - The sign-in screen and Settings (About) link to the portal's privacy policy and terms (from the portal `apps.json`); `GET /api/v1/portal` is now public.
+- "Delete account" is portal-wide with a single confirmation (the app's dialog, which says it covers RWX, Skill Tree and Pin-map and that export is per app): the app sends `POST /account/delete` (CSRF header) instead of calling `DELETE /api/v1/me`, then follows the returned redirect (or `/`). On failure nothing was deleted: the dialog stays open with "Could not delete the account" and a retry is possible.
+- The app's data is erased when the identity service reports the portal account deleted (back-channel notice).
 
 ## [0.2.5] (2026-12-11)
 
