@@ -1,5 +1,10 @@
 # Review lessons
 
-The owner's review remarks as rules; read before writing code. Every remark becomes a rule here or an ArchUnit rule in `backend/src/test/java/com/javanix/skill/ArchitectureTests.java`. A rule that needs an exception is discussed, not worked around (frozen baselines in `archunit_store` only shrink).
+Read [portal development standards](https://github.com/javanix-portal/infrastructure/blob/main/docs/standards/development.md) before writing code.
+Common rules are enforced by PortalArchitectureRules from com.javanix.portal:testkit;
+ArchitectureTests supplies this app's scopes/exceptions. Frozen baselines only shrink.
+Fix shared facilities in shared-java-libs and release them; never copy them back into the app.
 
-Machine-checked in `ArchitectureTests` (the rules are the portal's shared ones, `PortalArchitectureRules` of `com.javanix.portal:testkit`; this app only says which packages they apply to): no native queries or hand-written JDBC in main code (prefer entities, derived queries, JPQL, `@Lock`, `@Modifying`; tests too, except to assert a schema constraint), no interface with a single implementation, module root classes must be used by another module, `common` does not depend on feature modules, time comes from a `Clock`, constructor injection only, no standard streams.
+## Local rules
+
+Tree model and locking rules live in the current tree spec, OpenAPI and the implemented ux-rework deltas. No additional exceptions to the shared review rules.

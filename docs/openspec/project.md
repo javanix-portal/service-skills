@@ -1,16 +1,16 @@
-# Skill Tree project context
+# OpenSpec context
 
-Personal-development skill tree: Java 25 / Spring Boot 4.2 modular monolith + React PWA. Domain rules: `CLAUDE.md`. Decisions: `docs/ROADMAP.md`.
-
-## Conventions for specs
-- `docs/openspec/specs/<capability>/spec.md` = current behaviour (source of truth once a change is archived).
-- `docs/openspec/changes/<id>/` = proposal.md, design.md (optional), tasks.md, specs/<capability>/spec.md with `## ADDED|MODIFIED|REMOVED Requirements` deltas. Finished changes move to `changes/archive/`.
-- Requirements use SHALL; each has at least one `#### Scenario:` with WHEN/THEN.
-- All user data is scoped by `user_id` on every query.
-- Published module events are named with an `Event` suffix.
-
-## Schema
-`V001__initial_schema.sql` is edited in place until the first deploy; Flyway migrations are append-only from then on.
+Specification structure/workflow: [portal development standards](https://github.com/javanix-portal/infrastructure/blob/main/docs/standards/development.md#specification-workflow).
+[README](../../README.md) owns commands/navigation; [roadmap](../ROADMAP.md) owns planned scope;
+[API](../../api/openapi.yaml) and Flyway DDL own executable contracts/schema.
 
 ## Capabilities
-identity, settings, app-shell, platform, tree, tree-ui (current; tree-ui is the radial tree map and its panels; platform is deployment, image, footprint). The change `portal-integration` is open: its specs are folded with verification notes, see its `status.md`.
+
+- [app-shell](specs/app-shell/spec.md)
+- [identity](specs/identity/spec.md)
+- [platform](specs/platform/spec.md)
+- [settings](specs/settings/spec.md)
+- [tree](specs/tree/spec.md)
+- [tree-ui](specs/tree-ui/spec.md)
+
+Open changes live under changes/; completed proposals/tasks under changes/archive/ are historical records.

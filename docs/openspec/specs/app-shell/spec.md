@@ -60,7 +60,7 @@ The client SHALL send the device timezone automatically only while the stored zo
 - THEN the stored zone stays `UTC`
 
 ### Requirement: About and versions
-Settings SHALL show the frontend version and the server version with commit (`GET /api/v1/info`, unauthenticated, nothing else), a link to the source code repository (https://github.com/davydov-vyacheslav/javanix-skills) and the licence name (AGPL-3.0-or-later).
+Settings SHALL show the frontend version and the server version with commit (`GET /api/v1/info`, unauthenticated, nothing else), a link to the source code repository (https://github.com/javanix-portal/service-skills) and the licence name (AGPL-3.0-or-later).
 
 #### Scenario: Versions shown
 - WHEN the user opens Settings
@@ -156,7 +156,7 @@ The widgets SHALL inherit the application's design tokens (`--bg`, `--surface`, 
 
 
 ### Requirement: Package consumption
-The frontend SHALL depend on `@davydov-vyacheslav/widgets` at an exact version (0.1.3 today; LGPL-3.0-or-later, compatible with this application's AGPL-3.0-or-later), installed from GitHub Packages with a token supplied only through the environment or a build secret; no token SHALL be committed or end up in an image layer, the image history or a CI log. Verified locally by an image build with the secret; the CI workflow has never run on GitHub.
+The frontend SHALL depend on `@javanix-portal/widgets` at an exact version (0.1.3 today; LGPL-3.0-or-later, compatible with this application's AGPL-3.0-or-later), installed from GitHub Packages with a token supplied only through the environment or a build secret; no token SHALL be committed or end up in an image layer, the image history or a CI log. Verified locally by an image build with the secret; the CI workflow has never run on GitHub.
 
 #### Scenario: Image build
 - WHEN the Docker image is built in CI

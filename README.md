@@ -1,20 +1,32 @@
 # Skill Tree
 
-Skill tree for personal development: pillars (sport, certifications, soft skills, projects), branches, groups and nodes with dependencies and statuses. Spring Boot 4.2 / Java 25 modular monolith + React. Decisions: [docs/ROADMAP.md](docs/ROADMAP.md); domain rules: [CLAUDE.md](CLAUDE.md).
+Personal development trees with groups, tasks, dependencies and status transitions.
 
-Prerequisites: JDK 25, Node 24 (`frontend/.node-version`), Docker (for the integration tests and the image).
+Spring Boot modular monolith with a React frontend. Exact dependency versions belong to the build files;
+frontend Node version is in frontend/.node-version. Backend integration tests require Docker.
 
-Sign-in is through the portal's identity provider (OIDC); there is no mock or dev login and no GitHub OAuth App of this repository. There is no Docker Compose stack: the local path is the portal's k3d cluster (IdP and Postgres) with the app on the host, described step by step in [docs/dev-notes.md](docs/dev-notes.md) (including the npm token for the widgets package, kept in the macOS Keychain).
+```bash
+(cd backend && ./gradlew test)
+(cd frontend && npm ci && npm run lint && npm run typecheck && npm test -- --run && npm run build)
+(cd frontend && npm run api:lint)
+```
 
-Dev loops:
-1. Backend: start the portal's local cluster (`infrastructure/scripts/local/up.sh` in the portal repo), forward the database with `infrastructure/scripts/local/db-forward.sh skills`, load `deploy/local/.env` (copy of `deploy/local/.env.example`) and the printed `SPRING_DATASOURCE_*` exports, then `cd backend && ./gradlew bootRun`. Sign in on http://skills.localhost:8080 (the callback lands on the backend origin).
-2. Frontend (hot reload on :5173, proxies `/api` to :8080; serves only the signed-out page, because the sign-in callback lands on :8080): `cd frontend && npm ci && npm run dev`
-3. Image: `docker build -f deploy/Dockerfile --secret id=npm_token,env=NODE_AUTH_TOKEN .` (the optional install of the chart in k3d is in the dev notes).
+npm installation requires access to the shared widgets package; follow [local development](docs/dev-notes.md) before installing.
 
-Checks: `cd backend && ./gradlew test`; `cd frontend && npm run lint && npm run typecheck && npm test -- --run && npm run build`; `npm run api:lint` in `frontend/`.
+| Document | Purpose |
+|---|---|
+| [Local development](docs/dev-notes.md) | Setup, local run and manual checks |
+| [Specifications](docs/openspec/specs/) | Behaviour and acceptance scenarios |
+| [API](api/openapi.yaml) | REST contract and generated-code source |
+| [Design](docs/design/design-system.md) | App-specific UI decisions |
+| [Platform parameters](docs/infra-contract.md) | Deployment names, resources and exceptions |
+| [Deployment](docs/runbooks/deploy.md) | App-specific operations |
+| [Roadmap](docs/ROADMAP.md) | Scope and order of future work |
+| [Open work](docs/ROADMAP.md) | Remaining work and verification |
+| [Contributor instructions](CLAUDE.md) | Code/spec workflow and local constraints |
 
-Layout: `api/openapi.yaml` (contract), `backend/` (package `com.javanix.skill`), `frontend/`, `docs/` (ROADMAP, openspec, design), `deploy/` (Dockerfile, chart, CI scripts, local files).
+Shared [portal contracts and standards](https://github.com/javanix-portal/infrastructure/blob/main/docs/README.md),
+[release process](https://github.com/javanix-portal/internal-ci/blob/main/docs/release.md) and
+[dependency updates](https://github.com/javanix-portal/internal-ci/blob/main/docs/dependencies.md) are maintained by their owners.
 
-## License
-
-GNU Affero General Public License v3.0 or later (AGPL-3.0-or-later), see `LICENSE`.
+License: GNU AGPL v3 or later; see [LICENSE](LICENSE).
