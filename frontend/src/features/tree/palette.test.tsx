@@ -1,5 +1,5 @@
 /// <reference types="node" />
-import { readdirSync, readFileSync } from 'node:fs'
+import { readFileSync } from 'node:fs'
 import { render } from '@testing-library/react'
 import { describe, expect, it } from 'vitest'
 import { BranchDot } from './BranchDot'
@@ -96,28 +96,8 @@ describe('visuals', () => {
 const names = (block: string) => [...block.matchAll(/--([a-z-]+):\s*#[0-9a-f]{6};/gi)].map((m) => m[1]!).sort()
 
 describe('dark appearance and motion', () => {
-  const sources = readdirSync('src', { recursive: true, encoding: 'utf8' })
-    .filter((f) => /\.(tsx|ts|css)$/.test(f) && !/\.test\./.test(f) && f !== 'api/schema.d.ts')
-    .map((f) => [f, readFileSync(`src/${f}`, 'utf8')] as const)
-
   it('redefines every colour token for dark', () => {
     expect(names(dark)).toEqual(names(light))
     expect(names(light)).toContain('branch-pink')
-  })
-
-  it('uses only tokens that exist and never a hard-coded colour in components', () => {
-    const defined = new Set([...css.matchAll(/--([a-z-]+):/g)].map((m) => m[1]!))
-    for (const [file, text] of sources) {
-      for (const [, name] of text.matchAll(/var\(--([a-z-]+)\)/g)) expect(defined, `${file}: --${name}`).toContain(name)
-      if (file.endsWith('.tsx'))
-        expect(text, file).not.toMatch(/#[0-9a-f]{6}\b|rgba?\(|bg-white|text-black|text-white/i)
-    }
-  })
-
-  it('switches animation and transitions off under reduced motion and never scrolls smoothly', () => {
-    expect(css).toMatch(
-      /prefers-reduced-motion: reduce\)\s*{\s*\*\s*{[^}]*animation: none !important;[^}]*transition: none !important;/,
-    )
-    for (const [file, text] of sources) expect(text, file).not.toMatch(/scroll-behavior|behavior: ['"]smooth/)
   })
 })

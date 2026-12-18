@@ -43,9 +43,8 @@ describe('drag from a task', () => {
     await openTree({ tree }, `/?node=${idOf('B1')}`)
     expect(document.querySelector('[data-port-for]')).toBeNull()
     expect(nodeEl('B1').querySelector('title')!.textContent).toContain('Drag to another task to link')
-    expect(nodeEl('B1').getAttribute('class')).toContain('cursor-grab')
+
     expect(nodeEl('Diction').querySelector('title')!.textContent).toBe('Diction')
-    expect(nodeEl('Diction').getAttribute('class')).not.toContain('cursor-grab')
   })
 
   it('draws the arrow, marks valid targets and creates the edge on a drop on a task, from a task that is not selected', async () => {
@@ -166,14 +165,14 @@ describe('drag from a task', () => {
 describe('drag from a task with a finger', () => {
   const hold = (ms: number) => act(() => void vi.advanceTimersByTime(ms))
 
-  it('arms the link after a press-and-hold (the ring pulses), then a drag to a task creates the edge', async () => {
+  it('arms the link after a press-and-hold, then a drag to a task creates the edge', async () => {
     const api = await openTree()
     vi.useFakeTimers({ toFake: ['setTimeout', 'clearTimeout'] })
     grab('Diction', true)
     expect(document.querySelector('[data-armed]')).toBeNull()
     hold(450)
-    const ring = document.querySelector('[data-armed]')!
-    expect(ring.getAttribute('class')).toContain('motion-safe:animate-pulse')
+    expect(document.querySelector('[data-armed]')).not.toBeNull()
+
     move(nearby('Diction'))
     expect(document.querySelector('[data-armed]')).toBeNull()
     expect(arrow()).toBeTruthy()

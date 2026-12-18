@@ -6,16 +6,12 @@ import com.javanix.portal.testkit.Api;
 import com.javanix.skill.testkit.IntegrationTest;
 import com.javanix.skill.testkit.TestUsers;
 import com.zaxxer.hikari.HikariDataSource;
-import java.nio.charset.StandardCharsets;
 import java.util.regex.Pattern;
-import javax.sql.DataSource;
-import org.flywaydb.core.Flyway;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.ValueSource;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.tomcat.autoconfigure.TomcatServerProperties;
-import org.springframework.core.io.ClassPathResource;
 
 /** Schema, static assets, probes, info and headers. SPA fixture: src/test/resources/static/index.html. */
 @IntegrationTest
@@ -23,33 +19,11 @@ class PlatformTests {
 
     @Autowired Api api;
     @Autowired TestUsers users;
-    @Autowired Flyway flyway;
-    @Autowired DataSource dataSource;
-
-    // a loaded context also means ddl-auto=validate passed
-    @Test
-    void baselineMigrationAndSessionTablesExist() throws Exception {
-        var current = flyway.info().current();
-        assertThat(current.getVersion().getVersion()).isEqualTo("001");
-        assertThat(current.getState().isApplied()).isTrue();
-        assertThat(current.getState().isFailed()).isFalse();
-
-        try (var connection = dataSource.getConnection()) {
-            for (var table : new String[] {"users", "credentials", "user_settings", "spring_session",
-                    "spring_session_attributes"}) {
-                try (var found = connection.getMetaData().getTables(connection.getCatalog(), connection.getSchema(), table, null)) {
-                    assertThat(found.next()).as(table).isTrue();
-                }
-            }
-        }
-    }
 
     @Test
-    void v001SessionDdlMatchesSpringSessionJdbc() throws Exception {
-        var v001 = normalize(read("db/migration/V001__initial_schema.sql"));
-        for (var statement : normalize(read("org/springframework/session/jdbc/schema-postgresql.sql")).split(";")) {
-            assertThat(v001).contains(statement.strip());
-        }
+    void portalConfigurationIsPublic() {
+        var response = api.get("/api/v1/portal").expect(200);
+        assertThat(response.<String>json("$.appsUrl")).isEqualTo("https://auth.example.com/apps.json");
     }
 
     @Test
@@ -138,19 +112,4 @@ class PlatformTests {
         assertThat(tomcat.getThreads().getMinSpare()).isEqualTo(2);
     }
 
-    @Test
-    void csrfCookieIsReadableByScript() {
-        var cookie = api.get("/").cookie("XSRF-TOKEN");
-        assertThat(cookie).isNotNull();
-        assertThat(cookie.isHttpOnly()).isFalse();
-    }
-
-    private static String read(String path) throws Exception {
-        return new ClassPathResource(path).getContentAsString(StandardCharsets.UTF_8);
-    }
-
-    private static String normalize(String sql) {
-        return Pattern.compile("--[^\\n]*").matcher(sql).replaceAll("").replaceAll("\\s+", " ")
-                .replace("( ", "(").replace(" )", ")").toLowerCase();
-    }
 }

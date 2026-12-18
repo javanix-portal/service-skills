@@ -13,24 +13,15 @@ import com.nimbusds.jwt.JWTClaimsSet;
 import com.nimbusds.jwt.SignedJWT;
 import jakarta.servlet.http.Cookie;
 import java.net.URI;
-import java.net.http.HttpClient;
-import java.net.http.HttpRequest;
-import java.net.http.HttpResponse;
-import java.security.MessageDigest;
 import java.nio.charset.StandardCharsets;
 import java.util.Base64;
-import java.util.Date;
 import java.util.List;
 import java.util.UUID;
 import java.util.function.Consumer;
-import java.util.stream.Stream;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
 import org.junit.jupiter.params.ParameterizedTest;
-import org.junit.jupiter.params.provider.Arguments;
-import org.junit.jupiter.params.provider.CsvSource;
-import org.junit.jupiter.params.provider.MethodSource;
 import org.junit.jupiter.params.provider.ValueSource;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.system.CapturedOutput;
@@ -44,6 +35,8 @@ import org.springframework.test.web.servlet.request.MockMvcRequestBuilders;
 import org.springframework.web.util.UriComponentsBuilder;
 import org.springframework.web.util.UriUtils;
 
+/** App login/persistence wiring. Shared protocol rejection cases live in portal:identity LoginFlowTests;
+ * the fake provider is tested in portal:testkit OidcStubTests. */
 @IntegrationTest
 @RecordApplicationEvents
 @ExtendWith(OutputCaptureExtension.class)
@@ -139,45 +132,6 @@ class OidcLoginTests {
         assertThat(done.setCookie("SESSION")).contains("HttpOnly", "SameSite=Lax", "Max-Age=2592000");
     }
 
-    @ParameterizedTest
-    @ValueSource(strings = {"code=ok&state=forged", "code=ok", "code=never-issued&state={state}",
-            "error=access_denied&state={state}", "state={state}"})
-    void badCallbackIsGenericFailureAndStartsNoSession(String query) {
-        var started = start();
-        idp.issueCode("ok", started.location());
-
-        assertFailed(callback(started, query.replace("{state}", started.state())));
-        api.withCookie(started.session()).get("/api/v1/me").expect(401);
-    }
-
-    static Stream<Arguments> badIdTokens() {
-        Consumer<JWTClaimsSet.Builder> wrongIssuer = c -> c.issuer("http://evil.example");
-        Consumer<JWTClaimsSet.Builder> wrongAudience = c -> c.audience("another-client");
-        Consumer<JWTClaimsSet.Builder> expired = c -> c.expirationTime(new Date(System.currentTimeMillis() - 600_000));
-        Consumer<JWTClaimsSet.Builder> wrongNonce = c -> c.claim("nonce", "not-the-one");
-        Consumer<JWTClaimsSet.Builder> noNonce = c -> c.claim("nonce", null);
-        Consumer<JWTClaimsSet.Builder> noSub = c -> c.subject(null);
-        Consumer<JWTClaimsSet.Builder> noUsername = c -> c.claim("preferred_username", null);
-        Consumer<JWTClaimsSet.Builder> blankUsername = c -> c.claim("preferred_username", " ");
-        return Stream.of(
-                Arguments.of("issuer", wrongIssuer),
-                Arguments.of("audience", wrongAudience),
-                Arguments.of("expiry", expired),
-                Arguments.of("nonce", wrongNonce),
-                Arguments.of("missing nonce", noNonce),
-                Arguments.of("missing sub", noSub),
-                Arguments.of("missing preferred_username", noUsername),
-                Arguments.of("blank preferred_username", blankUsername));
-    }
-
-    @ParameterizedTest(name = "{0}")
-    @MethodSource("badIdTokens")
-    void invalidIdTokenFailsGenerically(String name, Consumer<JWTClaimsSet.Builder> tweak) {
-        var sub = newSub();
-        assertFailed(login(sub, tweak));
-        assertThat(credentials.findByTypeAndExternalId("oidc", sub)).isEmpty();
-    }
-
     @Test
     void badSignatureFailsGenerically() {
         idp.signWithForeignKey = true;
@@ -188,50 +142,6 @@ class OidcLoginTests {
     }
 
     @Test
-    void callbackWithoutPreAuthSessionFails() {
-        assertFailed(api.get(CALLBACK + "code=x&state=y"));
-    }
-
-    @Test
-    void stateIsSingleUse() {
-        var started = start();
-        idp.issueCode("c3", started.location());
-        var query = "code=c3&state=" + started.state();
-        callback(started, query).expect(302);
-        assertFailed(callback(started, query));
-    }
-
-    @Test
-    void providerFailureFails() {
-        var started = start();
-        idp.issueCode("c4", started.location());
-        idp.failTokenEndpoint = true;
-        assertFailed(callback(started, "code=c4&state=" + started.state()));
-    }
-
-    @ParameterizedTest
-    @CsvSource({"authorization_code, http://app/cb, 200", "authorization_code, http://other/cb, 400",
-            "refresh_token, http://app/cb, 400"})
-    void theProviderChecksGrantTypeAndRedirectUriOfTheCodeExchange(String grantType, String redirectUri, int status)
-            throws Exception {
-        var verifier = "v".repeat(43);
-        var challenge = Base64.getUrlEncoder().withoutPadding().encodeToString(
-                MessageDigest.getInstance("SHA-256").digest(verifier.getBytes(StandardCharsets.US_ASCII)));
-        var code = UUID.randomUUID().toString();
-        idp.issueCode(code, idp.issuer() + "/oauth2/authorize?nonce=n&redirect_uri=http://app/cb&code_challenge=" + challenge);
-
-        var form = UriComponentsBuilder.newInstance().queryParam("grant_type", grantType).queryParam("code", code)
-                .queryParam("redirect_uri", redirectUri).queryParam("code_verifier", verifier).build().getQuery();
-        var basic = Base64.getEncoder().encodeToString(
-                (OidcStub.CLIENT_ID + ":" + OidcStub.CLIENT_SECRET).getBytes(StandardCharsets.UTF_8));
-        var response = HttpClient.newHttpClient().send(HttpRequest.newBuilder(URI.create(idp.issuer() + "/oauth2/token"))
-                .header("Authorization", "Basic " + basic).header("Content-Type", "application/x-www-form-urlencoded")
-                .POST(HttpRequest.BodyPublishers.ofString(form)).build(), HttpResponse.BodyHandlers.discarding());
-
-        assertThat(response.statusCode()).isEqualTo(status);
-    }
-
-    @Test
     void disabledAccountFails() {
         var sub = newSub();
         login(sub, c -> { }).expect(302);
@@ -239,14 +149,6 @@ class OidcLoginTests {
         users.setDisabled(userId, true);
 
         assertFailed(login(sub, c -> { }));
-    }
-
-    @Test
-    void forgedCallbackNeverEndsASignedInSession() {
-        var user = users.create();
-        api.as(user).get(CALLBACK + "state=x").expect(302);
-        api.as(user).get(CALLBACK + "error=access_denied");
-        api.as(user).get("/api/v1/me").expect(200);
     }
 
     @ParameterizedTest

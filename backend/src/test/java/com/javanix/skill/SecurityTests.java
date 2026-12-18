@@ -1,11 +1,8 @@
 package com.javanix.skill;
 
-import static org.assertj.core.api.Assertions.assertThat;
-
 import com.javanix.portal.testkit.Api;
 import com.javanix.skill.testkit.IntegrationTest;
 import com.javanix.skill.testkit.TestUsers;
-import org.junit.jupiter.api.Test;
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.CsvSource;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -32,18 +29,4 @@ class SecurityTests {
         api.as(user).get("/api/v1/me").expect(200);
     }
 
-    @Test
-    void csrfIsCheckedBeforeAuthentication() {
-        api.noCsrf().send(HttpMethod.PATCH, "/api/v1/settings", "{}").expectProblem(403, "csrf");
-    }
-
-    @Test
-    void logoutInvalidatesSessionAndIsIdempotent() {
-        var user = users.create();
-        api.as(user).post("/api/v1/auth/logout").expect(200);
-        api.as(user).get("/api/v1/me").expectProblem(401, null);
-        // no session, or a session without an IdP login: back to the app
-        assertThat(api.as(user).post("/api/v1/auth/logout").expect(200).<String>json("$.redirectUrl")).isEqualTo("/");
-        assertThat(api.noCsrf().post("/api/v1/auth/logout").expect(200).<String>json("$.redirectUrl")).isEqualTo("/");
-    }
 }

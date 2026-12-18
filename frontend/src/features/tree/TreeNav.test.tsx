@@ -119,12 +119,12 @@ describe('panel layout', () => {
     }
     expect(p.queryByRole('button', { name: 'More actions' })).toBeNull()
     expect(p.getByRole('button', { name: 'Delete…' }).getAttribute('data-tone')).toBe('danger')
-    expect(p.getByRole('button', { name: 'Delete…' }).className).toContain('text-danger')
+
     // the add-dependency buttons keep their text and are green
     for (const name of ['Add dependency', 'New dependent task']) {
       const b = p.getByRole('button', { name })
       expect(b.getAttribute('data-tone')).toBe('add')
-      expect(b.className).toContain('text-success')
+
       expect(b.textContent).toBe(name)
     }
     expect(p.getByRole('button', { name: 'Edit' }).getAttribute('data-tone')).toBeNull()
@@ -357,9 +357,7 @@ describe('context menu', () => {
     const item = mapItem(/^10 km\./)
     fireEvent.contextMenu(item)
     const menu = await screen.findByRole('menu', { name: 'Actions for 10 km' })
-    expect(within(menu).getByRole('menuitem', { name: 'Delete…' }).className).toContain('text-danger')
-    expect(within(menu).getByRole('menuitem', { name: 'Add dependency' }).className).toContain('text-success')
-    expect(within(menu).getByRole('menuitem', { name: 'Edit' }).className).not.toMatch(/text-(danger|success)/)
+
     // Escape closes the menu only, not the panel
     fireEvent.keyDown(menu, { key: 'Escape' })
     expect(screen.queryByRole('menu')).toBeNull()

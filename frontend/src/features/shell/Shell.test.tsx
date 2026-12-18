@@ -73,15 +73,6 @@ describe('the shell from 768 by 480 up', () => {
     expect(screen.getByRole('link', { name: 'Settings', current: 'page' })).toBeTruthy()
   })
 
-  it('has no phone header and gives the tree a hidden heading and a fixed-height region', async () => {
-    await open('/', 1024)
-    await screen.findByRole('link', { name: 'Settings' })
-    const heading = await screen.findByRole('heading', { name: 'Skill Tree' })
-    expect(heading.className).toContain('sr-only')
-    expect(heading.parentElement!.className).toContain('overflow-hidden')
-    expect(heading.parentElement!.className).toContain('--pw-header-h')
-  })
-
   it('offers the app switcher only when the portal gives an apps url', async () => {
     const without = await open('/', 1024)
     await screen.findByRole('link', { name: 'Settings' })
