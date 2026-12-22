@@ -5,7 +5,7 @@
 # alpine gets `apk upgrade` at build time, so security fixes of the packages still arrive.
 # The jlink and runtime stages are the same in the four Java services (service-idp, -rwx, -skills, -pinmap): change one, change all.
 
-FROM node:26-alpine@sha256:86e5f875d14818ce8131f24a3e8936c20694140045b8f03b645e60534852424e AS frontend-build
+FROM node:26-alpine@sha256:5f34ae846dc28d3666d2929d94301a3cf79ca946c36f467525ee869dfb171e33 AS frontend-build
 WORKDIR /app
 COPY api/ api/
 COPY frontend/ frontend/
@@ -43,7 +43,7 @@ RUN java -Djarmode=tools -jar /app.jar extract --destination /x >/dev/null && \
     jlink --add-modules "$MODS,jdk.crypto.ec,jdk.unsupported,java.management,java.naming,java.sql,java.xml,java.logging,java.security.jgss,java.instrument,jdk.zipfs" \
           --strip-debug --no-man-pages --no-header-files --compress=zip-6 --output /jre
 
-FROM alpine:3@sha256:69447917796609cfd4bc55d0e4989e311549510ca3c5ee4eb768e25dce5f78bc
+FROM alpine:3@sha256:deacde40308b959536d03736c06b3d40e090189155a25fe244ec5c606cf9dc2e
 ARG APP_VERSION=dev
 ARG GIT_SHA=unknown
 # "created" is added by docker/metadata-action in CI
