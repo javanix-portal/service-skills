@@ -1,19 +1,14 @@
 package com.javanix.skill.identity.internal.web;
 
 import com.javanix.skill.api.model.Me;
-import com.javanix.skill.identity.internal.AccountService.Profile;
+import com.javanix.portal.identity.CurrentUser;
 import java.net.URI;
-import java.util.UUID;
 import org.mapstruct.Mapper;
-import org.mapstruct.Mapping;
 
 @Mapper(componentModel = "spring")
 interface IdentityMapper {
 
-    @Mapping(target = "id", source = "id")
-    @Mapping(target = "displayName", source = "profile.displayName")
-    @Mapping(target = "avatarUrl", source = "profile.avatarUrl")
-    Me toMe(UUID id, Profile profile);
+    Me toMe(CurrentUser user);
 
     default URI uri(String value) {
         return value == null ? null : URI.create(value);

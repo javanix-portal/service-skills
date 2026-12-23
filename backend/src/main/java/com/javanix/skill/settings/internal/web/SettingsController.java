@@ -3,7 +3,7 @@ package com.javanix.skill.settings.internal.web;
 import com.javanix.skill.api.SettingsApi;
 import com.javanix.skill.api.model.UpdateSettingsRequest;
 import com.javanix.skill.api.model.UserSettings;
-import com.javanix.skill.identity.CurrentUserProvider;
+import com.javanix.portal.identity.CurrentUserProvider;
 import com.javanix.skill.settings.internal.UserSettingsService;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.RestController;

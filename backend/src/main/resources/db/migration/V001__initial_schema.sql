@@ -3,7 +3,7 @@
 -- ============================================================================
 
 -- ============================================================================
--- users: user account (created on first credential authentication). Nothing personal lives here.
+-- users: minimal local owner/lock row keyed by the IdP UUID subject. No profile or credentials are stored here.
 -- ============================================================================
 CREATE TABLE users (
   id uuid PRIMARY KEY,
@@ -11,24 +11,6 @@ CREATE TABLE users (
   updated_at timestamptz NOT NULL DEFAULT now(),
   disabled_at timestamptz
 );
-
--- ============================================================================
--- credentials: login credentials (OIDC through the portal IdP). external_id is the IdP sub, data holds identity metadata only (login, name, avatar_url), never a token.
--- ============================================================================
-CREATE TABLE credentials (
-  id uuid PRIMARY KEY,
-  user_id uuid NOT NULL REFERENCES users(id) ON DELETE CASCADE,
-  type text NOT NULL,
-  external_id text NOT NULL,
-  data jsonb,
-  created_at timestamptz NOT NULL DEFAULT now(),
-  updated_at timestamptz NOT NULL DEFAULT now(),
-  last_used_at timestamptz,
-  CONSTRAINT valid_type CHECK (type IN ('oidc')),
-  CONSTRAINT unique_credential UNIQUE (type, external_id)
-);
-
-CREATE INDEX idx_credentials_user_id ON credentials(user_id);
 
 -- ============================================================================
 -- user_settings: one row per user, created with the user (locale from sign-up, timezone UTC)

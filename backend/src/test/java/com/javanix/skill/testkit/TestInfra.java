@@ -1,6 +1,5 @@
 package com.javanix.skill.testkit;
 
-import com.javanix.skill.identity.internal.persistence.CredentialRepository;
 import com.javanix.skill.identity.internal.persistence.UserRepository;
 import com.javanix.skill.settings.internal.UserSettingsRepository;
 import com.javanix.skill.tree.edge.TreeService;
@@ -19,8 +18,8 @@ public class TestInfra {
 
     @Bean
     TestUsers testUsers(SessionRepository<?> sessions, UserRepository users,
-            CredentialRepository credentials, UserSettingsRepository settings,
+            UserSettingsRepository settings,
             ApplicationEventPublisher events, ItemRepository items, TreeService tree) {
-        return new TestUsers(sessions, users, credentials, settings, events, items, tree);
+        return new TestUsers(sessions, users, settings, events, items, tree);
     }
 }

@@ -1,6 +1,6 @@
 package com.javanix.skill.tree.sample;
 
-import com.javanix.skill.identity.UserCreatedEvent;
+import com.javanix.portal.identity.UserCreatedEvent;
 import com.javanix.skill.settings.SettingsService;
 import com.javanix.skill.tree.edge.TreeService;
 import com.javanix.skill.tree.item.ItemService;

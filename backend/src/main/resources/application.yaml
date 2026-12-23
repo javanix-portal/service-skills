@@ -25,6 +25,9 @@ spring:
 # from com.javanix.portal:identity. What differs here:
 portal:
   security:
+    # an active account is trusted for 5 s across requests (one store lookup instead of one per request); disabling an account
+    # ends its access within that time
+    account-cache-ttl: 5s
     # readable without a session (the sign-in screen reads the portal's apps.json URL from the portal settings)
     public-get: /api/v1/info,/api/v1/portal
 # portal.auth.idp.{issuer,internal-url,client-id,client-secret} are set by the operator (PORTAL_AUTH_IDP_*, the secret also as a

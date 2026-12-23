@@ -1,42 +1,33 @@
 package com.javanix.skill.identity;
 
 import static org.assertj.core.api.Assertions.assertThat;
-import static org.assertj.core.api.Assertions.assertThatThrownBy;
 
-import com.javanix.skill.identity.internal.AccountService;
 import com.javanix.portal.identity.ExternalProfile;
-import com.javanix.skill.identity.internal.persistence.CredentialRepository;
+import com.javanix.portal.identity.PortalAccountManager;
+import com.javanix.skill.identity.internal.persistence.UserRepository;
 import com.javanix.skill.settings.internal.UserSettingsRepository;
 import com.javanix.skill.testkit.IntegrationTest;
 import com.javanix.skill.testkit.TestUsers;
 import java.util.UUID;
 import java.util.concurrent.Executors;
-import java.util.concurrent.atomic.AtomicLong;
 import java.util.stream.IntStream;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.dao.DataIntegrityViolationException;
 import org.springframework.jdbc.core.JdbcTemplate;
 
 @IntegrationTest
 class AccountServiceTests {
 
-    private static final AtomicLong IDS = new AtomicLong(System.nanoTime());
-
-    @Autowired AccountService accounts;
-    @Autowired CredentialRepository credentials;
+    @Autowired PortalAccountManager accounts;
+    @Autowired UserRepository usersRepo;
     @Autowired TestUsers users;
     @Autowired UserSettingsRepository settings;
     @Autowired JdbcTemplate jdbc;
 
     @Test
-    void databaseRejectsACredentialTypeOtherThanOidc() {
-        var userId = users.createWithoutDefaults().id();
-
-        // raw SQL on purpose: the entity always writes the oidc type, this asserts the schema CHECK
-        assertThatThrownBy(() -> jdbc.update(
-                "INSERT INTO credentials (id, user_id, type, external_id, created_at, updated_at) VALUES (?, ?, 'other', 'x', now(), now())",
-                UUID.randomUUID(), userId)).isInstanceOf(DataIntegrityViolationException.class);
+    void loginUsesTheIdpSubjectAsTheLocalUserId() {
+        var sub = newExternalId();
+        assertThat(login(profile(sub, "idp-user", null, null))).isEqualTo(UUID.fromString(sub));
     }
 
     @Test
@@ -55,7 +46,7 @@ class AccountServiceTests {
                     }).toList();
 
             assertThat(ids).containsOnly(ids.getFirst());
-            assertThat(credentials.findByTypeAndExternalId("oidc", ext)).isPresent();
+            assertThat(usersRepo.findById(UUID.fromString(ext))).isPresent();
         } finally {
             pool.shutdownNow();
         }
@@ -79,7 +70,7 @@ class AccountServiceTests {
     }
 
     private static String newExternalId() {
-        return Long.toString(IDS.incrementAndGet());
+        return UUID.randomUUID().toString();
     }
 
     private static ExternalProfile profile(String ext, String login, String name, String avatar) {

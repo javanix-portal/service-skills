@@ -1,11 +1,8 @@
 package com.javanix.skill.testkit;
 
-import com.javanix.portal.identity.ExternalProfile;
 import com.javanix.portal.identity.UserPrincipal;
 import com.javanix.portal.testkit.Api;
-import com.javanix.skill.identity.UserCreatedEvent;
-import com.javanix.skill.identity.internal.persistence.CredentialEntity;
-import com.javanix.skill.identity.internal.persistence.CredentialRepository;
+import com.javanix.portal.identity.UserCreatedEvent;
 import com.javanix.skill.identity.internal.persistence.UserEntity;
 import com.javanix.skill.identity.internal.persistence.UserRepository;
 import com.javanix.skill.settings.internal.UserSettingsRepository;
@@ -14,7 +11,6 @@ import com.javanix.skill.tree.item.ItemEntity;
 import com.javanix.skill.tree.item.ItemRepository;
 import jakarta.servlet.http.Cookie;
 import java.time.Instant;
-import java.time.temporal.ChronoUnit;
 import java.nio.charset.StandardCharsets;
 import java.util.Base64;
 import java.util.List;
@@ -28,24 +24,21 @@ import org.springframework.session.Session;
 import org.springframework.session.SessionRepository;
 
 /**
- * Test-only user factory (production cannot log in without the IdP). Writes the user, an oidc credential,
+ * Test-only user factory (production cannot log in without the IdP). Writes the local owner row,
  * the sign-up defaults (settings) and a real JDBC session, so requests pass the same filter chain as a browser's.
  */
 public class TestUsers {
 
     private final SessionRepository<?> sessions;
     private final UserRepository users;
-    private final CredentialRepository credentials;
     private final UserSettingsRepository settings;
     private final ApplicationEventPublisher events;
     private final ItemRepository items;
     private final TreeService tree;
 
-    TestUsers(SessionRepository<?> sessions, UserRepository users, CredentialRepository credentials,
-            UserSettingsRepository settings, ApplicationEventPublisher events, ItemRepository items, TreeService tree) {
+    TestUsers(SessionRepository<?> sessions, UserRepository users, UserSettingsRepository settings, ApplicationEventPublisher events, ItemRepository items, TreeService tree) {
         this.sessions = sessions;
         this.users = users;
-        this.credentials = credentials;
         this.settings = settings;
         this.events = events;
         this.items = items;
@@ -89,8 +82,6 @@ public class TestUsers {
         var id = UUID.randomUUID();
         var now = Instant.now();
         users.save(new UserEntity(id, now));
-        credentials.save(new CredentialEntity(UUID.randomUUID(), id,
-                new ExternalProfile(id.toString(), "user-" + id, "Name " + id, null), now));
         return sessionFor(id);
     }
 
@@ -102,7 +93,7 @@ public class TestUsers {
     /** Another session (device) for an existing user. */
     public TestUser sessionFor(UUID userId) {
         var context = new SecurityContextImpl(UsernamePasswordAuthenticationToken.authenticated(
-                new UserPrincipal(userId, null), null, List.of(new SimpleGrantedAuthority("ROLE_USER"))));
+                new UserPrincipal(userId, null, "Name " + userId, null), null, List.of(new SimpleGrantedAuthority("ROLE_USER"))));
         return new TestUser(userId, save(sessions, context));
     }
 
@@ -118,15 +109,6 @@ public class TestUsers {
         var user = users.findById(userId).orElseThrow();
         ReflectionTestUtils.setField(user, "disabledAt", disabled ? Instant.now() : null);
         users.save(user);
-    }
-
-    /** Pushes last_used_at of the user's credentials a day back so a later login visibly refreshes it. */
-    public void backdateLastUsed(UUID userId) {
-        var yesterday = Instant.now().minus(1, ChronoUnit.DAYS);
-        for (var c : credentials.findByUserId(userId)) {
-            c.refresh(new ExternalProfile(c.getExternalId(), c.login(), c.name(), c.avatarUrl()), yesterday);
-            credentials.save(c);
-        }
     }
 
     public record TwoUsers(TestUser a, TestUser b) {

@@ -2,8 +2,7 @@ package com.javanix.skill.identity;
 
 import static org.assertj.core.api.Assertions.assertThat;
 
-import com.javanix.skill.identity.internal.AccountService;
-import com.javanix.skill.identity.internal.persistence.CredentialRepository;
+import com.javanix.portal.identity.PortalAccountManager;
 import com.javanix.skill.identity.internal.persistence.UserRepository;
 import com.javanix.skill.settings.internal.UserSettingsRepository;
 import com.javanix.skill.testkit.IntegrationTest;
@@ -16,15 +15,14 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.session.FindByIndexNameSessionRepository;
 
 /**
- * The IdP's account-deleted notice ends in {@code AccountService.erase(sub)} (the library's {@code AccountErasure}); the
- * subject is the {@code oidc} credential's {@code external_id}.
+ * The IdP's account-deleted notice is handled by the shared {@code PortalAccountManager}; its subject is the UUID key
+ * used by this service's local owner row.
  */
 @IntegrationTest
 class AccountErasureTests {
 
-    @Autowired AccountService accounts;
+    @Autowired PortalAccountManager accounts;
     @Autowired TestUsers users;
-    @Autowired CredentialRepository credentials;
     @Autowired UserRepository userRepository;
     @Autowired UserSettingsRepository settings;
     @Autowired EntityManager entityManager;
@@ -34,8 +32,8 @@ class AccountErasureTests {
     void eraseRemovesThatUsersRowsAndSessionsAndNothingOfTheOther() {
         var f = users.two();
         var otherDevice = users.sessionFor(f.a().id());
-        var subA = credentials.findByUserId(f.a().id()).getFirst().getExternalId();
-        assertThat(tablesWithUserId()).contains("CredentialEntity", "UserSettingsEntity", "ItemEntity", "EdgeEntity");
+        var subA = f.a().id().toString();
+        assertThat(tablesWithUserId()).contains("UserSettingsEntity", "ItemEntity", "EdgeEntity");
 
         accounts.erase(subA);
 
@@ -47,7 +45,6 @@ class AccountErasureTests {
         assertThat(otherDevice.sessionId()).isNotBlank();
 
         assertThat(userRepository.existsById(f.b().id())).isTrue();
-        assertThat(credentials.findByUserId(f.b().id())).hasSize(1);
         assertThat(settings.findById(f.b().id())).isPresent();
         for (var table : tablesWithUserId()) {
             assertThat(count(table, f.b().id())).as(table + " of the other user").isNotNegative();
@@ -58,9 +55,9 @@ class AccountErasureTests {
     @Test
     void unknownSubjectIsANoOpAndARedeliveryIsHarmless() {
         var f = users.two();
-        var subA = credentials.findByUserId(f.a().id()).getFirst().getExternalId();
+        var subA = f.a().id().toString();
 
-        accounts.erase("no-such-subject");
+        accounts.erase(java.util.UUID.randomUUID().toString());
         assertThat(userRepository.existsById(f.a().id())).isTrue();
         assertThat(userRepository.existsById(f.b().id())).isTrue();
 

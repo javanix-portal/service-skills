@@ -1,6 +1,6 @@
 package com.javanix.skill.settings.internal;
 
-import com.javanix.skill.identity.UserCreatedEvent;
+import com.javanix.portal.identity.UserCreatedEvent;
 import java.time.Clock;
 import org.springframework.context.event.EventListener;
 import org.springframework.core.Ordered;

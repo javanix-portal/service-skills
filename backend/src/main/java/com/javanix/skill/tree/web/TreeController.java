@@ -10,7 +10,7 @@ import com.javanix.skill.api.model.Tree;
 import com.javanix.skill.api.model.TreeItem;
 import com.javanix.skill.api.model.UpdateGroupRequest;
 import com.javanix.skill.api.model.UpdateNodeRequest;
-import com.javanix.skill.identity.CurrentUserProvider;
+import com.javanix.portal.identity.CurrentUserProvider;
 import com.javanix.skill.tree.edge.TreeService;
 import com.javanix.skill.tree.item.CreateResult;
 import com.javanix.skill.tree.item.ItemService;

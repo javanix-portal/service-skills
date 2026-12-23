@@ -2,7 +2,6 @@ package com.javanix.skill.identity;
 
 import static org.assertj.core.api.Assertions.assertThat;
 
-import com.javanix.skill.identity.internal.persistence.CredentialRepository;
 import com.javanix.skill.identity.internal.persistence.UserRepository;
 import com.javanix.skill.settings.internal.UserSettingsRepository;
 import com.javanix.portal.testkit.Api;
@@ -22,7 +21,6 @@ class AccountDataTests {
     @Autowired TestUsers users;
     @Autowired EntityManager entityManager;
     @Autowired UserRepository userRepository;
-    @Autowired CredentialRepository credentials;
     @Autowired UserSettingsRepository settings;
     @Autowired FindByIndexNameSessionRepository<?> sessionsByUser;
 
@@ -31,7 +29,7 @@ class AccountDataTests {
         var f = users.two();
         var otherDevice = users.sessionFor(f.a().id());
         // not vacuous: the zero-rows assertion below runs over these tables, and they have rows to lose
-        assertThat(tablesWithUserId()).contains("CredentialEntity", "UserSettingsEntity", "ItemEntity", "EdgeEntity");
+        assertThat(tablesWithUserId()).contains("UserSettingsEntity", "ItemEntity", "EdgeEntity");
 
         api.as(f.a()).delete("/api/v1/me").expect(204);
 
@@ -44,7 +42,6 @@ class AccountDataTests {
         api.as(f.a()).get("/api/v1/me").expect(401);
         api.as(otherDevice).get("/api/v1/me").expect(401);
 
-        assertThat(credentials.findByUserId(f.b().id())).hasSize(1);
         assertThat(settings.findById(f.b().id())).isPresent();
         api.as(f.b()).get("/api/v1/me").expect(200);
     }
