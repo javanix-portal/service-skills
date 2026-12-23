@@ -4,6 +4,9 @@ The version of a release is its git tag (`vX.Y.Z`), made when the pull request o
 
 ## [Unreleased]
 
+- **Account lifecycle comes from the shared identity library 0.3.0.** The app keeps only a minimal `users` row (id, timestamps, `disabled_at`) behind `PortalAccountStore`; sign-in, the sign-up event, account deletion, erasure on the IdP's notice, the current user and the shared parts of `DELETE /api/v1/me` and `GET /api/v1/me/export` are the library's. `users.id` is now the UUID the IdP issues as OIDC `sub`, and the `credentials` table is gone from `V001__initial_schema.sql` (edited in place: there is no production deployment yet). Display name and avatar come from the current login session instead of stored data. Signing in again after deleting the account gives the same id with fresh defaults.
+- Disabling an account takes effect within 5 seconds (`portal.security.account-cache-ttl`), because an active account is trusted for that long between requests; deleting an account still ends its sessions at once.
+
 ## [0.2.6] (2026-12-12)
 
 - The sign-in screen and Settings (About) link to the portal's privacy policy and terms (from the portal `apps.json`); `GET /api/v1/portal` is now public.
